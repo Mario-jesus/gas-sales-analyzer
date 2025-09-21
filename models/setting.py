@@ -1,0 +1,81 @@
+# -*- coding: utf-8 -*-
+from tkinter import filedialog, messagebox
+from pandas import read_excel, to_numeric, DataFrame
+from os import path
+from .types import DataFrameType, SheetDataType
+from .file import File
+
+
+class SettingModel:
+
+    def __init__(self, sheet_data, columns, dataframe: DataFrame = None) -> None:
+        self.__sheet_data: SheetDataType = sheet_data
+        self.__cols: DataFrameType = columns
+        self.df = dataframe
+
+    def __format_dataframe(self) -> None:
+        if not isinstance(self.df, DataFrame): return
+        # Fucionar los encabezados
+        self.df.columns = [' '.join(col) if not col[1].startswith('Unnamed:') else col[0] for col in self.df.columns]
+        # Crear la columna de ID (Fila en hoja de calculo)
+        self.df.index += self.__sheet_data.get('start_header') + 2
+        self.df.index.name = "Fila"
+        self.df = self.df.rename_axis("Fila").reset_index()
+        # Convertir columna no cliente de int a string
+        if str(self.df[self.__cols['no_client']].dtype) == "float64":
+            self.df[self.__cols['no_client']].fillna(0, inplace=True)
+            self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].astype(int)
+            self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].astype(str)
+            self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].apply(lambda x: x.zfill(7) if len(x) < 7 else x)
+        # Convertir columna no de nota de flotante a tipo string
+        if str(self.df[self.__cols['nota']].dtype) == "float64":
+            self.df[self.__cols['nota']].fillna(0, inplace=True)
+            self.df[self.__cols['nota']] = self.df[self.__cols['nota']].astype(int)
+            self.df[self.__cols['nota']] = self.df[self.__cols['nota']].astype(str)
+            self.df[self.__cols['nota']] = self.df[self.__cols['nota']].apply(lambda x: x.zfill(7) if len(x) < 7 else x)
+        # Convertir columna no distribuidor de flotante a tipo string
+        if str(self.df[self.__cols["n_dist"]].dtype) == "float64":
+            self.df[self.__cols["n_dist"]].fillna(0, inplace=True)
+            self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(int)
+            self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(str)
+        # Establecer los tipos de datos para ciertas columnas
+        try:
+            self.df[self.__cols["coment_v"]] = self.df[self.__cols["coment_v"]].astype(str)
+            self.df[self.__cols["venta_f_f"]] = to_numeric(self.df[self.__cols["c_venta_f_f"]], errors="coerce")
+        except Exception:
+            pass
+
+    def get_dataframe(self) -> (DataFrame | None):
+        return self.df
+
+    def askopendataframe(self) -> (str | None):
+        file = filedialog.askopenfilename(title="Abrir", filetypes=(("Archivo de excel", "*.xlsx"), ("Todos los ficheros", "*.*")))
+        if isinstance(file, str) and path.exists(file):
+            return file
+
+    def open(self, file_path: str) -> bool:
+        try:
+            if not isinstance(file_path, str) and not path.exists(file_path):
+                raise FileNotFoundError
+            self.df: DataFrame = read_excel(
+                file_path, sheet_name=self.__sheet_data.get("sheet_name"),
+                header=[self.__sheet_data.get("start_header") - 1, self.__sheet_data.get("start_header")],
+            )
+            self.__format_dataframe()
+        except (ValueError, FileNotFoundError):
+            return False
+        finally:
+            return True if isinstance(self.df, DataFrame) else False
+
+    def update_file(self, sheet_data: dict, columns_data: dict) -> None:
+        File().set_data({"sheet_data": sheet_data, "columns": columns_data})
+        self.__sheet_data = sheet_data
+        self.__cols = columns_data
+        messagebox.showinfo("Configuración", "La información se ha actualizado correctamente . . .")
+
+    def evaluate_dataframe_columns(self) -> dict[str, bool]:
+        df_columns = self.df.columns if isinstance(self.df, DataFrame) else []
+        validations = {name: True if column in df_columns else False for name, column in self.__cols.items()}
+        if not all(validations.values()):
+            self.df = None
+        return validations

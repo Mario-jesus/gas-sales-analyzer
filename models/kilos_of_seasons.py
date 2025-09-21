@@ -1,0 +1,62 @@
+# -*- coding: utf-8 -*-
+from pandas import pivot_table, DataFrame
+from .types import DataFrameType
+
+class KilosOfSeasonsModel:
+
+    __filtered_df: DataFrame | None = None
+
+    def __init__(self, columns: DataFrameType, dataframe: DataFrame) -> None:
+        self.__cols = columns
+        self.df = dataframe
+
+    def __set_filtered_dataframe(self, current_client: str, current_n_dist: str) -> None:
+        client_list = ["0090007", "0071260", "0071261", "0067549", "0067355", "0014595", "0000002"]
+        dist_list = ["0F1", "0F2", "006", "409", "565", "704", "743", "805", "821"]
+        dataframe = self.df[
+            [
+                'Fila', self.__cols['nota'], self.__cols['nombre_cliente'],
+                self.__cols['no_client'], self.__cols['n_dist'], self.__cols['desc_tipo_v'],
+                self.__cols['kilos'], self.__cols['litros'], self.__cols['venta_f_f']
+            ]
+        ][
+            (self.df[self.__cols['no_client']].isnull() != True) &
+            (self.df[self.__cols['n_dist']].isnull() != True) &
+            (self.df[self.__cols['no_client']].isin(client_list)) &
+            (self.df[self.__cols['n_dist']].isin(dist_list))
+        ]
+        if current_client == "TODOS" and current_n_dist == "TODOS":
+            pass
+        elif current_client == "TODOS":
+            dataframe = dataframe[self.df[self.__cols['n_dist']] == current_n_dist]
+        elif current_n_dist == "TODOS":
+            dataframe = dataframe[self.df[self.__cols['no_client']] == current_client]
+        else:
+            dataframe = dataframe[
+                (self.df[self.__cols['n_dist']] == current_n_dist) &
+                (self.df[self.__cols['no_client']] == current_client)
+            ]
+        self.__filtered_df = dataframe
+
+    def __kilos_of_seasons_data(self) -> tuple[DataFrame, int]:
+        if self.__filtered_df is None:
+            self.__set_filtered_dataframe("TODOS", "TODOS")
+        serv = self.__filtered_df['Fila'].count()
+        return (self.__filtered_df,  serv)
+
+    def __grouped_kilos_of_seasons_data(self) -> tuple[DataFrame, int]:
+        if self.__filtered_df is None:
+            self.__set_filtered_dataframe("TODOS", "TODOS")
+        serv = self.__filtered_df['Fila'].count()
+        out = pivot_table(data=self.__filtered_df, index=[
+            self.__cols['no_client'],self.__cols['n_dist'], self.__cols['desc_tipo_v']
+        ], values=[
+                self.__cols['kilos'], self.__cols['litros'], self.__cols['venta_f_f']
+        ], aggfunc="sum", margins=False, margins_name='Total')
+        out = out.reset_index()
+        return (out,  serv)
+
+    def analyze_kilos_of_seasons(self, current_client: str, current_id_bom: str, group: bool) -> tuple[DataFrame, int]:
+        self.__set_filtered_dataframe(current_client, current_id_bom)
+        if group: return self.__grouped_kilos_of_seasons_data()
+        return self.__kilos_of_seasons_data()
