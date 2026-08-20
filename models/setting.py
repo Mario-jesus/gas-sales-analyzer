@@ -23,19 +23,19 @@ class SettingModel:
         self.df = self.df.rename_axis("Fila").reset_index()
         # Convertir columna no cliente de int a string
         if str(self.df[self.__cols['no_client']].dtype) == "float64":
-            self.df[self.__cols['no_client']].fillna(0, inplace=True)
+            self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].fillna(0)
             self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].astype(int)
             self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].astype(str)
             self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].apply(lambda x: x.zfill(7) if len(x) < 7 else x)
         # Convertir columna no de nota de flotante a tipo string
         if str(self.df[self.__cols['nota']].dtype) == "float64":
-            self.df[self.__cols['nota']].fillna(0, inplace=True)
+            self.df[self.__cols['nota']] = self.df[self.__cols['nota']].fillna(0)
             self.df[self.__cols['nota']] = self.df[self.__cols['nota']].astype(int)
             self.df[self.__cols['nota']] = self.df[self.__cols['nota']].astype(str)
             self.df[self.__cols['nota']] = self.df[self.__cols['nota']].apply(lambda x: x.zfill(7) if len(x) < 7 else x)
         # Convertir columna no distribuidor de flotante a tipo string
         if str(self.df[self.__cols["n_dist"]].dtype) == "float64":
-            self.df[self.__cols["n_dist"]].fillna(0, inplace=True)
+            self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].fillna(0)
             self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(int)
             self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(str)
         # Establecer los tipos de datos para ciertas columnas

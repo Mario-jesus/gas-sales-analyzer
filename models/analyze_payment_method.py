@@ -1,6 +1,5 @@
 # -*- coding: utf-8 -*-
 from pandas import DataFrame, pivot_table
-from numpy import nan
 from .types import DataFrameType
 
 
@@ -15,18 +14,19 @@ class AnalyzePaymentMethodModel:
 
     def __create_invoice_column(self) -> None:
         if not isinstance(self.df, DataFrame): return
-        self.df['Factura'] = nan
-        self.df['Factura'][(
+        comments = self.df[self.__cols['coment_v']]
+        mask = (
             (
-                (self.df[self.__cols['coment_v']].str.contains("FACTURA", na=False, case=False) == True) |
-                (self.df[self.__cols['coment_v']].str.contains("(?<![A-Z])FACT(?![A-Z])", na=False, case=False) == True)
+                comments.str.contains("FACTURA", na=False, case=False) |
+                comments.str.contains("(?<![A-Z])FACT(?![A-Z])", na=False, case=False)
             ) &
-            (
-                (self.df[self.__cols['coment_v']].str.contains("NO FACTURA", na=False, case=False) != True) |
-                (self.df[self.__cols['coment_v']].str.contains("NO FACT(?![A-Z])", na=False, case=False) != True)
+            ~(
+                comments.str.contains("NO FACTURA", na=False, case=False) |
+                comments.str.contains("NO FACT(?![A-Z])", na=False, case=False)
             )
-        )] = "FACTURA"
-        self.df['Factura'][self.df['Factura'].isnull() == True] = "NO"
+        )
+        self.df['Factura'] = "NO"
+        self.df.loc[mask, 'Factura'] = "FACTURA"
 
     def __set_filtered_dataframe(self, idfp: str, dist: str) -> None:
         dataframe = self.df[
@@ -76,9 +76,9 @@ class AnalyzePaymentMethodModel:
         ].groupby(
             self.__cols['forma_p']
         )["Factura"].count().reset_index()
-        out["Facturan"] = nan
-        for fp in out["Forma de pago"].to_list():
-            out["Facturan"][out["Forma de pago"] == fp] = fac["Factura"][fac[self.__cols['forma_p']] == fp]
+        out["Facturan"] = out["Forma de pago"].map(
+            fac.set_index(self.__cols['forma_p'])["Factura"]
+        )
         out = out.fillna(0)
         out["Facturan"] = out["Facturan"].astype(int)
         sum: float = round(out["Sumatoria"].sum(), 2)
