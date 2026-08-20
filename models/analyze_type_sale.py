@@ -14,7 +14,7 @@ class AnalyzeTypeSaleModel:
         (n_dist, desc_tipo_v, c_litros, c_kilos, c_iva, c_precio, c_desc, n_nota, c_vfinal_f, n_client, c_forma_p, c_coment_v, c_servicio, c_desc_dist, c_cilindro) = (self._columns["n_dist"], self._columns["desc_tipo_v"], self._columns["litros"], self._columns["kilos"], self._columns["iva"], self._columns["precio"], self._columns["descuento"], self._columns["nota"], self._columns["venta_f_f"], self._columns["nombre_cliente"], self._columns["forma_p"], self._columns["coment_v"], self._columns["servicio"], self._columns["desc_dist"], self._columns["cilindro"])
         # hacer una copia del data frame y obtener el iva
         df_temp: DataFrame = self.df.copy()
-        df_temp[c_coment_v][df_temp[c_coment_v].str.contains("nan", na=False, case=False) == True] = ""
+        df_temp.loc[df_temp[c_coment_v].str.contains("nan", na=False, case=False), c_coment_v] = ""
         iva = 8 if current_iva == 0 else 16
 
         # Filtrar los datos para tener los de un solo distribuidor

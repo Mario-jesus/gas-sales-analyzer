@@ -18,9 +18,9 @@ class AnalyzeInvoicesModel:
                     (
                         (self.df[c_coment_v].str.contains("FACTURA", na=False, case=False) == True) |
                         (self.df[c_coment_v].str.contains("(?<![A-Z])FACT(?![A-Z])", na=False, case=False) == True)
-                    ) & (
-                        (self.df[c_coment_v].str.contains("NO FACTURA", na=False, case=False) != True) |
-                        (self.df[c_coment_v].str.contains("NO FACT(?![A-Z])", na=False, case=False) != True)
+                    ) & ~(
+                        (self.df[c_coment_v].str.contains("NO FACTURA", na=False, case=False) == True) |
+                        (self.df[c_coment_v].str.contains("NO FACT(?![A-Z])", na=False, case=False) == True)
                     )
                 ) & (self.df[c_vfinal_f] >= 2000) & (
                     (self.df[desc_tipo_v] == "CONTADO") & (self.df[c_forma_p] == "EFECTIVO") |
