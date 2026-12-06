@@ -12,4 +12,4 @@ class FindErrorsInterface(Base):
 
     def row1(self):
         super().row1()
-        self.create_combobox(self.fr_row1, "combobox_option", ["IDFP", "#NOTA", "PD", "Tipo Servicio", "Servicio incorrecto"], 15)
+        self.create_combobox(self.fr_row1, "combobox_option", ["IDFP", "#NOTA", "PD", "Tipo Servicio", "Servicio incorrecto", "Cliente público"], 15)

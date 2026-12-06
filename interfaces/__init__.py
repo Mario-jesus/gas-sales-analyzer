@@ -5,7 +5,7 @@ from .analyze_type_sale import AnalyzeTypeSaleInterface
 from .analyze_quantity_services import AnalyzeQuantityServicesInterface
 from .analyze_vat import AnalyzeVatInterface
 from .find_errors import FindErrorsInterface
-from .errors_summary import ErrorsSummaryInterface
+from .review_summary import ReviewSummaryInterface
 from .kilos_of_seasons import KilosOfSeasonsInterface
 from .sales_control import SalesControlInterface
 from .setting import SettingInterface

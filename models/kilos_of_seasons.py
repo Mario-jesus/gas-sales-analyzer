@@ -16,7 +16,7 @@ class KilosOfSeasonsModel:
         dataframe = self.df[
             [
                 'Fila', self.__cols['nota'], self.__cols['nombre_cliente'],
-                self.__cols['no_client'], self.__cols['n_dist'], self.__cols['desc_tipo_v'],
+                self.__cols['no_client'], self.__cols['n_dist'], self.__cols['desc_dist'], self.__cols['desc_tipo_v'],
                 self.__cols['kilos'], self.__cols['litros'], self.__cols['venta_f_f']
             ]
         ][
@@ -48,8 +48,11 @@ class KilosOfSeasonsModel:
         if self.__filtered_df is None:
             self.__set_filtered_dataframe("TODOS", "TODOS")
         serv = self.__filtered_df['Fila'].count()
-        out = pivot_table(data=self.__filtered_df, index=[
-            self.__cols['no_client'],self.__cols['n_dist'], self.__cols['desc_tipo_v']
+        desc_dist = self.__cols['desc_dist']
+        # A missing description must not drop rows from the grouped totals.
+        filtered = self.__filtered_df.assign(**{desc_dist: self.__filtered_df[desc_dist].fillna("(VACÍO)")})
+        out = pivot_table(data=filtered, index=[
+            self.__cols['no_client'], self.__cols['n_dist'], desc_dist, self.__cols['desc_tipo_v']
         ], values=[
                 self.__cols['kilos'], self.__cols['litros'], self.__cols['venta_f_f']
         ], aggfunc="sum", margins=False, margins_name='Total')

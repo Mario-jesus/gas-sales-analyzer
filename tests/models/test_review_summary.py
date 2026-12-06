@@ -1,9 +1,9 @@
 # -*- coding: utf-8 -*-
 import pytest
 from numpy import nan
-from pandas import DataFrame
+from pandas import DataFrame, concat
 
-from models import ErrorsSummaryModel
+from models import ReviewSummaryModel
 
 COLUMNS = {
     'nota': '# Nota Entreg.', 'desc_dist': 'Descripción del Distribuidor',
@@ -42,12 +42,14 @@ def dataframe() -> DataFrame:
     for key in ('vls_c', 'vls_d', 'cilindro', 'descuento', 'forma_p', 'desc_dist'):
         df[c[key]] = nan
     df[c['coment_v']] = 'nan'
+    # Portable public client sold by distributor 200, which is not a portable distributor
+    df[c['no_client']] = [nan, nan, nan, '0000002']
     df.insert(0, 'Fila', range(9, 9 + len(df)))
     return df
 
 
 def test_summary_lists_only_checks_with_errors_starting_with_row_count(dataframe):
-    summary = ErrorsSummaryModel(COLUMNS, dataframe).summarize()
+    summary = ReviewSummaryModel(COLUMNS, dataframe).summarize()
 
     assert list(summary.columns) == ["Filas", "Revisión", "Dónde revisar", "Estado"]
     assert [tuple(row) for row in summary.itertuples(index=False)] == [
@@ -56,14 +58,35 @@ def test_summary_lists_only_checks_with_errors_starting_with_row_count(dataframe
         (1, "PD", "Analizar errores > PD", "Con errores"),
         (1, "Tipo Servicio", "Analizar errores > Tipo Servicio", "Con errores"),
         (1, "Servicio incorrecto", "Analizar errores > Servicio incorrecto", "Con errores"),
+        (1, "Cliente público", "Analizar errores > Cliente público", "Con errores"),
         (1, "Diferencia de precio ESTACIONARIO IVA al 8", "Analizar ventas > IVA al 8 > ESTACIONARIO", "Con errores"),
+    ]
+
+
+def test_summary_lists_invoices_of_2000_or_more_but_not_no_invoice_rows(dataframe):
+    c = COLUMNS
+    extra = DataFrame([
+        {'Fila': 20, c['nota']: '0000020', c['desc_tipo_v']: 'CONTADO', c['forma_p']: 'EFECTIVO', c['idfp']: 'EF',
+         c['venta_f_f']: 2500.0, c['coment_v']: 'FACTURA', c['nombre_cliente']: 'E'},
+        {'Fila': 21, c['nota']: '0000021', c['desc_tipo_v']: 'CONTADO', c['forma_p']: 'EFECTIVO', c['idfp']: 'EF',
+         c['venta_f_f']: 3000.0, c['coment_v']: 'NO FACTURA', c['nombre_cliente']: 'F'},
+    ])
+    dataframe = concat([dataframe, extra], ignore_index=True)
+
+    summary = ReviewSummaryModel(COLUMNS, dataframe).summarize()
+
+    assert tuple(summary.iloc[-1]) == (1, "Facturas de 2,000 o más", "Analizar facturas > FACTURA", "Por revisar")
+    assert not summary["Dónde revisar"].str.contains("NO FACTURA").any()
+    assert list(summary["Revisión"][:-1]) == [
+        "IDFP", "#NOTA", "PD", "Tipo Servicio", "Servicio incorrecto", "Cliente público",
+        "Diferencia de precio ESTACIONARIO IVA al 8",
     ]
 
 
 def test_summary_is_empty_when_no_check_finds_errors(dataframe):
     clean = dataframe.iloc[0:0]
 
-    summary = ErrorsSummaryModel(COLUMNS, clean).summarize()
+    summary = ReviewSummaryModel(COLUMNS, clean).summarize()
 
     assert summary.empty
     assert list(summary.columns) == ["Filas", "Revisión", "Dónde revisar", "Estado"]
@@ -72,7 +95,7 @@ def test_summary_is_empty_when_no_check_finds_errors(dataframe):
 def test_failing_check_is_reported_and_other_checks_still_run(dataframe):
     dataframe = dataframe.drop(columns=[COLUMNS['cilindro']])
 
-    summary = ErrorsSummaryModel(COLUMNS, dataframe).summarize().set_index("Revisión")
+    summary = ReviewSummaryModel(COLUMNS, dataframe).summarize().set_index("Revisión")
 
     assert summary.loc["IDFP", "Filas"] == 2
     assert summary.loc["IDFP", "Estado"] == "Con errores"
@@ -83,6 +106,6 @@ def test_failing_check_is_reported_and_other_checks_still_run(dataframe):
 def test_summary_does_not_modify_the_loaded_dataframe(dataframe):
     original = dataframe.copy()
 
-    ErrorsSummaryModel(COLUMNS, dataframe).summarize()
+    ReviewSummaryModel(COLUMNS, dataframe).summarize()
 
     assert dataframe.equals(original)
