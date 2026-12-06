@@ -39,11 +39,12 @@ class SettingModel:
             self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(int)
             self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(str)
         # Establecer los tipos de datos para ciertas columnas
-        try:
+        # Missing columns are reported later by evaluate_dataframe_columns, so only convert the ones present.
+        if self.__cols["coment_v"] in self.df.columns:
             self.df[self.__cols["coment_v"]] = self.df[self.__cols["coment_v"]].astype(str)
-            self.df[self.__cols["venta_f_f"]] = to_numeric(self.df[self.__cols["c_venta_f_f"]], errors="coerce")
-        except Exception:
-            pass
+        if self.__cols["venta_f_f"] in self.df.columns:
+            # Text cells (e.g. "PENDIENTE") become empty so comparisons and sums keep working.
+            self.df[self.__cols["venta_f_f"]] = to_numeric(self.df[self.__cols["venta_f_f"]], errors="coerce")
 
     def get_dataframe(self) -> (DataFrame | None):
         return self.df
