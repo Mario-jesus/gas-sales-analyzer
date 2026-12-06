@@ -43,7 +43,7 @@ def flagged(df: DataFrame) -> list[tuple]:
     ("0071249", "006"),                                         # ESTACION Pakal-Na
     ("0090007", "409"), ("0014595", "409"),                     # AUTOTANQUE 409
     ("0000002", "404"),                                         # PORTATIL 404
-    ("0070858", "003"),                                         # store's new public client
+    ("0070858", "003"),                                         # TIENDA: the store's own public client
 ])
 def test_public_client_with_a_distributor_of_its_type_is_valid(client, dist):
     assert flagged(build([(client, dist)])) == []
@@ -89,4 +89,4 @@ def test_result_shows_the_expected_distributor_type():
         C['desc_tipo_v'], "Tipo de distribuidor esperado"
     ]
     assert list(result["Fila"]) == [10, 11, 12]
-    assert list(result["Tipo de distribuidor esperado"]) == ["PORTATIL", "AUTOTANQUE / ESTACION", "PORTATIL TIENDA"]
+    assert list(result["Tipo de distribuidor esperado"]) == ["PORTATIL", "AUTOTANQUE / ESTACION", "TIENDA"]

@@ -12,8 +12,8 @@ PUBLIC_CLIENT_RULES: dict[str, tuple[set[str], set[str]]] = {
         {"251", "278", "397", "404", "406", "442", "454", "475", "476", "495", "497", "595", "767", "802", "809", "813"},
         {"0000002"},
     ),
-    # The store is a portable distributor with its own public client (it no longer uses 0000002).
-    "PORTATIL TIENDA": ({"003"}, {"0070858"}),
+    # The store has its own public client (it no longer uses 0000002).
+    "TIENDA": ({"003"}, {"0070858"}),
 }
 EXPECTED_TYPE_COLUMN = "Tipo de distribuidor esperado"
 
