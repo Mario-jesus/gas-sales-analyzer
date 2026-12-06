@@ -25,7 +25,7 @@ class AnalyzePaymentMethodController(Base):
         dataframe, data_entries = self.model.analyze_paymentmethod(
             self.interface.get_current_payment_method(),
             self.interface.get_current_distribuitor(),
-            self.interface.get_is_group()
+            self.interface.get_group_by()
         )
         self.interface.showDataFrame(dataframe)
         self.interface.set_data_entries(data_entries)
