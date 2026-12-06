@@ -1,0 +1,88 @@
+# -*- coding: utf-8 -*-
+import pytest
+from numpy import nan
+from pandas import DataFrame
+
+from models import ErrorsSummaryModel
+
+COLUMNS = {
+    'nota': '# Nota Entreg.', 'desc_dist': 'Descripción del Distribuidor',
+    'precio': 'Precio de Venta', 'venta_f_f': 'Vta. Final a Facturar',
+    'coment_v': 'Comentario sobre la Venta', 'desc_tipo_v': 'Descripc. Tipo de Vta.',
+    'idfp': 'ID. F.P', 'vls_c': 'Vales de Cortesia', 'vls_d': 'Vales Con Denominación',
+    'nombre_cliente': 'Nombre del Cliente', 'forma_p': 'Forma de Pago', 'iva': '% IVA',
+    'kilos': 'Kilos', 'litros': 'Litros', 'n_dist': 'No. Dist',
+    'descuento': 'Descuento Otorgado', 'no_client': 'No. Cliente', 'id_bom': 'ID. Bom',
+    'servicio': 'Tipo de Servicio', 'cilindro': 'Cilindro Portatil'
+}
+
+
+@pytest.fixture
+def dataframe() -> DataFrame:
+    c = COLUMNS
+    rows = [
+        # IDFP error (CONTADO without IDFP); wrong service for dist 100 (PORTATIL in minority tie)
+        {c['nota']: '0000001', c['desc_tipo_v']: 'CONTADO', c['idfp']: nan, c['servicio']: 'PORTATIL',
+         c['n_dist']: '100', c['iva']: 16, c['kilos']: 10.0, c['litros']: 18.5, c['precio']: 20.0,
+         c['venta_f_f']: 200.0, c['nombre_cliente']: 'A'},
+        # IDFP error (CREDITO with EF); price difference ESTACIONARIO IVA 8 (95 / 10 != 10)
+        {c['nota']: '0000002', c['desc_tipo_v']: 'CREDITO', c['idfp']: 'EF', c['servicio']: 'ESTACIONARIO',
+         c['n_dist']: '100', c['iva']: 8, c['kilos']: 5.4, c['litros']: 10.0, c['precio']: 10.0,
+         c['venta_f_f']: 95.0, c['nombre_cliente']: 'B'},
+        # Missing delivery note with client; PD payment id
+        {c['nota']: nan, c['desc_tipo_v']: 'CONTADO', c['idfp']: 'PD', c['servicio']: nan,
+         c['n_dist']: nan, c['iva']: 16, c['kilos']: 0.0, c['litros']: 0.0, c['precio']: 20.0,
+         c['venta_f_f']: 0.0, c['nombre_cliente']: 'C'},
+        # Portable cylinder service from a non-station distributor; no price difference
+        {c['nota']: '0000004', c['desc_tipo_v']: 'CONTADO', c['idfp']: 'TA', c['servicio']: 'C. PORTATIL',
+         c['n_dist']: '200', c['iva']: 16, c['kilos']: 5.4, c['litros']: 10.0, c['precio']: 10.0,
+         c['venta_f_f']: 100.0, c['nombre_cliente']: 'D'},
+    ]
+    df = DataFrame(rows)
+    for key in ('vls_c', 'vls_d', 'cilindro', 'descuento', 'forma_p', 'desc_dist'):
+        df[c[key]] = nan
+    df[c['coment_v']] = 'nan'
+    df.insert(0, 'Fila', range(9, 9 + len(df)))
+    return df
+
+
+def test_summary_lists_only_checks_with_errors_starting_with_row_count(dataframe):
+    summary = ErrorsSummaryModel(COLUMNS, dataframe).summarize()
+
+    assert list(summary.columns) == ["Filas", "Revisión", "Dónde revisar", "Estado"]
+    assert [tuple(row) for row in summary.itertuples(index=False)] == [
+        (2, "IDFP", "Analizar errores > IDFP", "Con errores"),
+        (1, "#NOTA", "Analizar errores > #NOTA", "Con errores"),
+        (1, "PD", "Analizar errores > PD", "Con errores"),
+        (1, "Tipo Servicio", "Analizar errores > Tipo Servicio", "Con errores"),
+        (1, "Servicio incorrecto", "Analizar errores > Servicio incorrecto", "Con errores"),
+        (1, "Diferencia de precio ESTACIONARIO IVA al 8", "Analizar ventas > IVA al 8 > ESTACIONARIO", "Con errores"),
+    ]
+
+
+def test_summary_is_empty_when_no_check_finds_errors(dataframe):
+    clean = dataframe.iloc[0:0]
+
+    summary = ErrorsSummaryModel(COLUMNS, clean).summarize()
+
+    assert summary.empty
+    assert list(summary.columns) == ["Filas", "Revisión", "Dónde revisar", "Estado"]
+
+
+def test_failing_check_is_reported_and_other_checks_still_run(dataframe):
+    dataframe = dataframe.drop(columns=[COLUMNS['cilindro']])
+
+    summary = ErrorsSummaryModel(COLUMNS, dataframe).summarize().set_index("Revisión")
+
+    assert summary.loc["IDFP", "Filas"] == 2
+    assert summary.loc["IDFP", "Estado"] == "Con errores"
+    assert summary.loc["Tipo Servicio", "Filas"] is None
+    assert summary.loc["Tipo Servicio", "Estado"] == "No se pudo revisar: KeyError"
+
+
+def test_summary_does_not_modify_the_loaded_dataframe(dataframe):
+    original = dataframe.copy()
+
+    ErrorsSummaryModel(COLUMNS, dataframe).summarize()
+
+    assert dataframe.equals(original)
