@@ -40,6 +40,10 @@ def flagged(df: DataFrame) -> list[tuple]:
     ("0014595", "565"), ("0014595", "805"),                     # AUTOTANQUE
     ("0071260", "006"), ("0071261", "0F2"),                     # ESTACION
     ("0090007", "0F2"), ("0090007", "704"),                     # exception: ESTACION and AUTOTANQUE
+    ("0071249", "006"),                                         # ESTACION Pakal-Na
+    ("0090007", "409"), ("0014595", "409"),                     # AUTOTANQUE 409
+    ("0000002", "404"),                                         # PORTATIL 404
+    ("0070858", "003"),                                         # store's new public client
 ])
 def test_public_client_with_a_distributor_of_its_type_is_valid(client, dist):
     assert flagged(build([(client, dist)])) == []
@@ -53,6 +57,8 @@ def test_public_client_with_a_distributor_of_its_type_is_valid(client, dist):
     ("0071260", "565"),
     ("0090007", "482"),   # distributor 482 no longer exists
     ("0090007", "397"),
+    ("0071249", "565"),
+    ("0070858", "397"),   # the store's client is only valid at the store
 ])
 def test_public_client_with_a_distributor_of_another_type_is_an_error(client, dist):
     assert flagged(build([(client, dist)])) == [(client, dist)]
@@ -74,7 +80,7 @@ def test_numeric_cells_are_compared_as_codes():
 
 
 def test_result_shows_the_expected_distributor_type():
-    df = build([("0003090", "565"), ("0000002", "565"), ("0090007", "397")])
+    df = build([("0003090", "565"), ("0000002", "565"), ("0090007", "397"), ("0070858", "397")])
 
     result = FindErrorsModel(COLUMNS, df).analizar(PUBLIC_CLIENT_OPTION)
 
@@ -82,5 +88,5 @@ def test_result_shows_the_expected_distributor_type():
         "Fila", C['nota'], C['no_client'], C['nombre_cliente'], C['n_dist'], C['desc_dist'],
         C['desc_tipo_v'], "Tipo de distribuidor esperado"
     ]
-    assert list(result["Fila"]) == [10, 11]
-    assert list(result["Tipo de distribuidor esperado"]) == ["PORTATIL", "AUTOTANQUE / ESTACION"]
+    assert list(result["Fila"]) == [10, 11, 12]
+    assert list(result["Tipo de distribuidor esperado"]) == ["PORTATIL", "AUTOTANQUE / ESTACION", "PORTATIL TIENDA"]

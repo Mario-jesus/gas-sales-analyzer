@@ -6,12 +6,14 @@ import pandas as pd
 # Hardcoded for now; users will be able to edit them in the redesigned system.
 # Distributor type -> (distributor numbers, public client numbers).
 PUBLIC_CLIENT_RULES: dict[str, tuple[set[str], set[str]]] = {
-    "AUTOTANQUE": ({"821", "565", "704", "743", "805"}, {"0090007", "0014595"}),
-    "ESTACION": ({"006", "0F1", "0F2"}, {"0090007", "0071260", "0071261"}),
+    "AUTOTANQUE": ({"409", "821", "565", "704", "743", "805"}, {"0090007", "0014595"}),
+    "ESTACION": ({"006", "0F1", "0F2"}, {"0090007", "0071249", "0071260", "0071261"}),
     "PORTATIL": (
-        {"251", "278", "397", "406", "442", "454", "475", "476", "495", "497", "595", "767", "802", "809", "813"},
+        {"251", "278", "397", "404", "406", "442", "454", "475", "476", "495", "497", "595", "767", "802", "809", "813"},
         {"0000002"},
     ),
+    # The store is a portable distributor with its own public client (it no longer uses 0000002).
+    "PORTATIL TIENDA": ({"003"}, {"0070858"}),
 }
 EXPECTED_TYPE_COLUMN = "Tipo de distribuidor esperado"
 
