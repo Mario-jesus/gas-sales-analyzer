@@ -31,38 +31,10 @@ Gas Sales Analyzer es una herramienta profesional diseñada para analizar y proc
 ## 🛠️ Instalación
 
 ### Prerrequisitos
-- Python 3.13+
-- pipenv (recomendado)
+- [uv](https://docs.astral.sh/uv/) (gestiona Python y las dependencias)
+- Python 3.12+ (la versión por defecto del proyecto está en `.python-version`; uv la descarga si no está instalada)
 
-### Opción 1: Instalación con pipenv (Recomendado)
-
-1. **Clonar el repositorio**:
-   ```bash
-   git clone <url-del-repositorio>
-   cd gas-sales-analyzer
-   ```
-
-2. **Instalar pipenv** (si no lo tienes instalado):
-   ```bash
-   pip install pipenv
-   ```
-
-3. **Instalar dependencias**:
-   ```bash
-   pipenv install
-   ```
-
-4. **Activar el entorno virtual**:
-   ```bash
-   pipenv shell
-   ```
-
-5. **Ejecutar la aplicación**:
-   ```bash
-   python main.py
-   ```
-
-### Opción 2: Instalación con pip tradicional
+### Pasos
 
 1. **Clonar el repositorio**:
    ```bash
@@ -70,21 +42,22 @@ Gas Sales Analyzer es una herramienta profesional diseñada para analizar y proc
    cd gas-sales-analyzer
    ```
 
-2. **Crear entorno virtual** (recomendado):
+2. **Instalar uv** (si no lo tienes instalado):
    ```bash
-   python -m venv venv
-   source venv/bin/activate  # En Windows: venv\Scripts\activate
+   pip install uv
    ```
 
-3. **Instalar dependencias**:
+3. **Instalar dependencias** (crea `.venv` a partir de `uv.lock`):
    ```bash
-   pip install -r requirements.txt
+   uv sync
    ```
 
 4. **Ejecutar la aplicación**:
    ```bash
-   python main.py
+   uv run main.py
    ```
+
+Para agregar una dependencia usa `uv add <paquete>` (o `uv add --dev <paquete>` para herramientas de desarrollo); esto actualiza `pyproject.toml` y `uv.lock`.
 
 ## 📦 Dependencias Principales
 
@@ -93,7 +66,7 @@ Gas Sales Analyzer es una herramienta profesional diseñada para analizar y proc
 - **cryptocode**: Cifrado de datos sensibles
 - **pandastable**: Visualización de tablas de datos
 - **python-dotenv**: Manejo de variables de entorno
-- **pyinstaller**: Compilación a ejecutable
+- **pyinstaller** (dependencia de desarrollo): Compilación a ejecutable
 
 ## 🚀 Uso
 
@@ -169,8 +142,9 @@ gas-sales-analyzer/
 ├── assets/                 # Recursos estáticos
 │   └── favicon.ico        # Icono de la aplicación
 ├── dist/                   # Ejecutables compilados
-├── Pipfile                 # Dependencias pipenv
-├── requirements.txt        # Dependencias pip
+├── pyproject.toml          # Metadatos y dependencias del proyecto
+├── uv.lock                 # Versiones exactas resueltas por uv
+├── .python-version         # Versión de Python por defecto
 └── setting.config          # Configuración de la aplicación
 ```
 
@@ -186,8 +160,8 @@ compile.bat
 ```
 
 Este script realizará automáticamente:
-1. Instalación de pipenv (si no está instalado)
-2. Instalación de todas las dependencias
+1. Instalación de uv (si no está instalado)
+2. Instalación de todas las dependencias (incluida la de desarrollo `pyinstaller`)
 3. Compilación a ejecutable con icono personalizado
 4. Pausa para revisar posibles errores
 
@@ -196,7 +170,8 @@ Este script realizará automáticamente:
 Para crear un ejecutable usando los parámetros específicos:
 
 ```bash
-pipenv run pyinstaller --onefile --noconsole --icon="./assets/favicon.ico" main.py
+uv sync
+uv run pyinstaller --onefile --noconsole --icon="./assets/favicon.ico" main.py
 ```
 
 **Parámetros de compilación:**
