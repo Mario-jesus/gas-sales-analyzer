@@ -2,6 +2,40 @@
 from .types import DataFrameType
 import pandas as pd
 
+# Public clients ("clientes público") may only appear with distributors of their own type.
+# Hardcoded for now; users will be able to edit them in the redesigned system.
+# Distributor type -> (distributor numbers, public client numbers).
+PUBLIC_CLIENT_RULES: dict[str, tuple[set[str], set[str]]] = {
+    "AUTOTANQUE": ({"821", "565", "704", "743", "805"}, {"0090007", "0014595"}),
+    "ESTACION": ({"006", "0F1", "0F2"}, {"0090007", "0071260", "0071261"}),
+    "PORTATIL": (
+        {"251", "278", "397", "406", "442", "454", "475", "476", "495", "497", "595", "767", "802", "809", "813"},
+        {"0000002"},
+    ),
+}
+EXPECTED_TYPE_COLUMN = "Tipo de distribuidor esperado"
+
+
+def _code(value, width: int) -> str | None:
+    """Normalize an Excel cell to a code: 565.0 -> "565", 6 -> "006", 2 -> "0000002", "0F1" stays."""
+    if pd.isna(value):
+        return None
+    if isinstance(value, float) and value.is_integer():
+        value = int(value)
+    text = str(value).strip()
+    return text.zfill(width) if text.isdigit() else text
+
+
+def _public_client_rules() -> tuple[dict[str, set[str]], dict[str, str]]:
+    """Allowed distributors and expected type label for every public client."""
+    allowed: dict[str, set[str]] = {}
+    types: dict[str, list[str]] = {}
+    for dist_type, (dists, clients) in PUBLIC_CLIENT_RULES.items():
+        for client in clients:
+            allowed.setdefault(client, set()).update(dists)
+            types.setdefault(client, []).append(dist_type)
+    return allowed, {client: " / ".join(names) for client, names in types.items()}
+
 
 class FindErrorsModel:
 
@@ -77,6 +111,20 @@ class FindErrorsModel:
 
             return rst
 
+        def public_client():
+            no_client = self._columns["no_client"]
+            allowed, expected_type = _public_client_rules()
+            clients = self.df[no_client].map(lambda v: _code(v, 7))
+            dists = self.df[n_dist].map(lambda v: _code(v, 3))
+            is_public = clients.isin(allowed.keys())
+            is_wrong = pd.Series(
+                [is_pub and dist not in allowed[client] for is_pub, client, dist in zip(is_public, clients, dists)],
+                index=self.df.index, dtype=bool
+            )
+            out = self.df[["Fila", c_nota, no_client, n_client, n_dist, c_desc_dist, desc_tipo_v]][is_wrong].copy()
+            out[EXPECTED_TYPE_COLUMN] = clients[is_wrong].map(expected_type)
+            return out
+
         if men == 0:
             return _idfp()
         elif men == 1:
@@ -85,5 +133,7 @@ class FindErrorsModel:
             return _pd()
         elif men == 3:
             return cP()
-        else:
+        elif men == 4:
             return servicioIncorrecto()
+        else:
+            return public_client()

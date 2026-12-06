@@ -7,7 +7,7 @@ from .analyze_type_sale import AnalyzeTypeSaleModel
 
 # Option labels must match the comboboxes of the screens the user is sent to.
 FIND_ERRORS_MENU = "Analizar errores"
-FIND_ERRORS_OPTIONS = ["IDFP", "#NOTA", "PD", "Tipo Servicio", "Servicio incorrecto"]
+FIND_ERRORS_OPTIONS = ["IDFP", "#NOTA", "PD", "Tipo Servicio", "Servicio incorrecto", "Cliente público"]
 TYPE_SALE_MENU = "Analizar ventas"
 TYPE_SALE_VAT_OPTIONS = ["IVA al 8", "IVA al 16"]
 TYPE_SALE_OPTIONS = ["ESTACIONES", "ESTACIONARIO", "PORTATIL"]

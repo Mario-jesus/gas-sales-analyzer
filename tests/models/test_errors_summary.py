@@ -42,6 +42,8 @@ def dataframe() -> DataFrame:
     for key in ('vls_c', 'vls_d', 'cilindro', 'descuento', 'forma_p', 'desc_dist'):
         df[c[key]] = nan
     df[c['coment_v']] = 'nan'
+    # Portable public client sold by distributor 200, which is not a portable distributor
+    df[c['no_client']] = [nan, nan, nan, '0000002']
     df.insert(0, 'Fila', range(9, 9 + len(df)))
     return df
 
@@ -56,6 +58,7 @@ def test_summary_lists_only_checks_with_errors_starting_with_row_count(dataframe
         (1, "PD", "Analizar errores > PD", "Con errores"),
         (1, "Tipo Servicio", "Analizar errores > Tipo Servicio", "Con errores"),
         (1, "Servicio incorrecto", "Analizar errores > Servicio incorrecto", "Con errores"),
+        (1, "Cliente público", "Analizar errores > Cliente público", "Con errores"),
         (1, "Diferencia de precio ESTACIONARIO IVA al 8", "Analizar ventas > IVA al 8 > ESTACIONARIO", "Con errores"),
     ]
 
