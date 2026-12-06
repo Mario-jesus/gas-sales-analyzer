@@ -5,6 +5,7 @@ from .analyze_type_sale import AnalyzeTypeSaleModel
 from .analyze_quantity_services import AnalyzeQuantityServicesModel
 from .analyze_vat import AnalyzeVatModel
 from .find_errors import FindErrorsModel
+from .errors_summary import ErrorsSummaryModel
 from .kilos_of_seasons import KilosOfSeasonsModel
 from .sales_control import SalesControlModel
 from .setting import SettingModel

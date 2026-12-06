@@ -9,6 +9,7 @@ Gas Sales Analyzer es una herramienta profesional diseñada para analizar y proc
 ## ✨ Características Principales
 
 ### 🔧 Funcionalidades de Análisis
+- **Resumen de Errores**: Ejecuta todas las revisiones de errores y diferencias de precio de una sola vez y muestra solo las que encontraron errores: cuántas filas y en qué pantalla/opción revisarlas (la tabla queda vacía si no hay errores)
 - **Análisis de IVA**: Verificación y cálculo de impuestos aplicados
 - **Análisis de Errores**: Detección automática de inconsistencias en los datos
 - **Formas de Pago**: Análisis detallado de métodos de pago utilizados
@@ -93,12 +94,21 @@ Para agregar una dependencia usa `uv add <paquete>` (o `uv add --dev <paquete>` 
 
 Utiliza el menú **Herramientas** para acceder a los diferentes tipos de análisis:
 
+- **Resumen de errores**: Vista general de todas las revisiones; indica dónde ir a ver el detalle
 - **Analizar IVA**: Verificación de cálculos de impuestos
 - **Analizar errores**: Detección de inconsistencias
 - **Forma de pago**: Análisis de métodos de pago
 - **Analizar facturas**: Revisión de datos de facturación
 - **Control de ventas**: Monitoreo de ventas
 - **Y más...**
+
+## 🧪 Pruebas
+
+```bash
+uv run pytest
+```
+
+Los tests usan [pytest](https://docs.pytest.org/) y replican la estructura del código: el test de `<paquete>/<módulo>.py` va en `tests/<paquete>/test_<módulo>.py` (por ejemplo, `models/errors_summary.py` → `tests/models/test_errors_summary.py`).
 
 ## 🎨 Personalización
 

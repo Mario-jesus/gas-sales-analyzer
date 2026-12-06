@@ -5,6 +5,7 @@ from .analyze_type_sale import AnalyzeTypeSaleController
 from .analyze_quantity_services import AnalyzeQuantityServicesController
 from .analyze_vat import AnalyzeVatController
 from .find_errors import FindErrorsController
+from .errors_summary import ErrorsSummaryController
 from .kilos_of_seasons import KilosOfSeasonsController
 from .sales_control import SalesControlController
 from .setting import SettingController

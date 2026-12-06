@@ -10,7 +10,7 @@ from pandas import DataFrame
 from warnings import simplefilter
 from random import choice
 from dotenv import load_dotenv
-from controllers import LoginController, SettingController, AnalyzeVatController, FindErrorsController, AnalyzePaymentMethodController, AnalyzeInvoicesController, SalesControlController, AnalyzeTypeSaleController, KilosOfSeasonsController, AnalyzeQuantityServicesController
+from controllers import LoginController, SettingController, AnalyzeVatController, FindErrorsController, ErrorsSummaryController, AnalyzePaymentMethodController, AnalyzeInvoicesController, SalesControlController, AnalyzeTypeSaleController, KilosOfSeasonsController, AnalyzeQuantityServicesController
 from models import File
 from models.types import ThemeLiteralType
 
@@ -219,6 +219,8 @@ class Main(Tk):
 
         menu_tools = Menu(self.__menu_bar, tearoff=0, bg=self.__background_color, fg=self.__text_color, font=Font(family="Arial", size=12))
         self.__menu_bar.add_cascade(label="Herramientas", menu=menu_tools)
+        menu_tools.add_command(label="Resumen de errores", command=lambda: self.__run_object(ErrorsSummaryController))
+        menu_tools.add_separator()
         menu_tools.add_command(label="Analizar IVA", command=lambda: self.__run_object(AnalyzeVatController))
         menu_tools.add_command(label="Analizar errores", command=lambda: self.__run_object(FindErrorsController))
         menu_tools.add_command(label="Forma de pago", command=lambda: self.__run_object(AnalyzePaymentMethodController))
