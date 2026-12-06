@@ -23,6 +23,40 @@ def write_report(path, rows: list[dict]) -> None:
     DataFrame(body).to_excel(path, sheet_name="Hoja1", header=False, index=False)
 
 
+def test_failed_open_does_not_keep_the_previous_file(tmp_path):
+    first, second = tmp_path / "first.xlsx", tmp_path / "second.xlsx"
+    write_report(first, [{COLUMNS['nota']: '0000001', COLUMNS['venta_f_f']: 100.0}])
+    DataFrame([[1]]).to_excel(second, sheet_name="OtraHoja", header=False, index=False)
+    model = SettingModel(SHEET, COLUMNS)
+    assert model.open(str(first))
+
+    assert model.open(str(second)) is False  # "Hoja1" does not exist in the second file
+
+    assert model.get_dataframe() is None
+    assert not any(model.evaluate_dataframe_columns().values())
+
+
+def test_open_missing_file_returns_false(tmp_path):
+    model = SettingModel(SHEET, COLUMNS)
+
+    assert model.open(str(tmp_path / "missing.xlsx")) is False
+    assert model.get_dataframe() is None
+
+
+def test_file_without_a_configured_column_opens_and_reports_the_missing_column(tmp_path):
+    path = tmp_path / "report.xlsx"
+    write_report(path, [{COLUMNS['nota']: '0000001', COLUMNS['venta_f_f']: 100.0}])
+    renamed = {**COLUMNS, 'no_client': 'Número de Cliente'}
+    model = SettingModel(SHEET, renamed)
+
+    assert model.open(str(path))
+
+    status = model.evaluate_dataframe_columns()
+    assert status['no_client'] is False
+    assert all(ok for key, ok in status.items() if key != 'no_client')
+    assert model.get_dataframe() is None
+
+
 def test_amount_to_invoice_is_numeric_even_with_text_cells(tmp_path):
     path = tmp_path / "report.xlsx"
     write_report(path, [

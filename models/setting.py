@@ -16,25 +16,25 @@ class SettingModel:
     def __format_dataframe(self) -> None:
         if not isinstance(self.df, DataFrame): return
         # Fucionar los encabezados
-        self.df.columns = [' '.join(col) if not col[1].startswith('Unnamed:') else col[0] for col in self.df.columns]
+        self.df.columns = [' '.join(map(str, col)) if not str(col[1]).startswith('Unnamed:') else col[0] for col in self.df.columns]
         # Crear la columna de ID (Fila en hoja de calculo)
         self.df.index += self.__sheet_data.get('start_header') + 2
         self.df.index.name = "Fila"
         self.df = self.df.rename_axis("Fila").reset_index()
         # Convertir columna no cliente de int a string
-        if str(self.df[self.__cols['no_client']].dtype) == "float64":
+        if self.__cols['no_client'] in self.df.columns and str(self.df[self.__cols['no_client']].dtype) == "float64":
             self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].fillna(0)
             self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].astype(int)
             self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].astype(str)
             self.df[self.__cols['no_client']] = self.df[self.__cols['no_client']].apply(lambda x: x.zfill(7) if len(x) < 7 else x)
         # Convertir columna no de nota de flotante a tipo string
-        if str(self.df[self.__cols['nota']].dtype) == "float64":
+        if self.__cols['nota'] in self.df.columns and str(self.df[self.__cols['nota']].dtype) == "float64":
             self.df[self.__cols['nota']] = self.df[self.__cols['nota']].fillna(0)
             self.df[self.__cols['nota']] = self.df[self.__cols['nota']].astype(int)
             self.df[self.__cols['nota']] = self.df[self.__cols['nota']].astype(str)
             self.df[self.__cols['nota']] = self.df[self.__cols['nota']].apply(lambda x: x.zfill(7) if len(x) < 7 else x)
         # Convertir columna no distribuidor de flotante a tipo string
-        if str(self.df[self.__cols["n_dist"]].dtype) == "float64":
+        if self.__cols["n_dist"] in self.df.columns and str(self.df[self.__cols["n_dist"]].dtype) == "float64":
             self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].fillna(0)
             self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(int)
             self.df[self.__cols["n_dist"]] = self.df[self.__cols["n_dist"]].astype(str)
@@ -55,18 +55,21 @@ class SettingModel:
             return file
 
     def open(self, file_path: str) -> bool:
+        # Never keep the previous file: if this one cannot be read, there is no data to analyze.
+        self.df = None
+        if not isinstance(file_path, str) or not path.exists(file_path):
+            return False
         try:
-            if not isinstance(file_path, str) and not path.exists(file_path):
-                raise FileNotFoundError
-            self.df: DataFrame = read_excel(
+            self.df = read_excel(
                 file_path, sheet_name=self.__sheet_data.get("sheet_name"),
                 header=[self.__sheet_data.get("start_header") - 1, self.__sheet_data.get("start_header")],
             )
-            self.__format_dataframe()
-        except (ValueError, FileNotFoundError):
+        except Exception:
+            # Missing sheet, invalid header rows or a file that is not a valid Excel workbook.
+            self.df = None
             return False
-        finally:
-            return True if isinstance(self.df, DataFrame) else False
+        self.__format_dataframe()
+        return True
 
     def update_file(self, sheet_data: dict, columns_data: dict) -> None:
         File().set_data({"sheet_data": sheet_data, "columns": columns_data})
