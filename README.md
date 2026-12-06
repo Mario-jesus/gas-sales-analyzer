@@ -9,7 +9,7 @@ Gas Sales Analyzer es una herramienta profesional diseñada para analizar y proc
 ## ✨ Características Principales
 
 ### 🔧 Funcionalidades de Análisis
-- **Resumen de Revisiones**: Ejecuta de una sola vez todas las revisiones que no necesitan datos del usuario y muestra solo las que encontraron algo: cuántas filas y en qué pantalla/opción revisarlas (la tabla queda vacía si no hay nada que revisar)
+- **Resumen de Revisiones**: Ejecuta de una sola vez todas las revisiones que no necesitan datos del usuario (errores, diferencias de precio y facturas de 2,000 o más) y muestra solo las que encontraron algo: cuántas filas, en qué pantalla/opción revisarlas y si son errores o filas por revisar (la tabla queda vacía si no hay nada que revisar)
 - **Análisis de IVA**: Verificación y cálculo de impuestos aplicados
 - **Análisis de Errores**: Detección automática de inconsistencias en los datos, incluida la opción **Cliente público**: cada cliente público solo puede aparecer con distribuidores de su tipo (AUTOTANQUE, ESTACION o PORTATIL). Por ahora las combinaciones están definidas en `PUBLIC_CLIENT_RULES` (`models/find_errors.py`)
 - **Formas de Pago**: Análisis detallado de métodos de pago utilizados, con sumatoria, conteo y servicios que facturan agrupados por forma de pago, por distribuidor, o por distribuidor y cliente (estas dos últimas muestran también la forma de pago; el selector de forma de pago elige todas o una específica)
