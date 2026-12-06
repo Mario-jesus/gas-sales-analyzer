@@ -1,0 +1,23 @@
+[project]
+name = "gas-sales-analyzer"
+version = "2.5.14"
+description = "Desktop application for analyzing LP gas sales data from Excel files."
+readme = "README.md"
+license = "MIT"
+authors = [{ name = "Mario Jesús Arias Hernández" }]
+requires-python = ">=3.12"
+dependencies = [
+    "cryptocode>=0.1",
+    "openpyxl>=3.1.5",
+    "pandas>=3.1.2",
+    "pandastable>=0.14.0",
+    "python-dotenv>=1.2.4",
+]
+
+[dependency-groups]
+dev = [
+    "pyinstaller>=6.22.3",
+]
+
+[tool.uv]
+package = false
