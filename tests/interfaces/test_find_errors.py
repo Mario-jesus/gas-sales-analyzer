@@ -4,7 +4,7 @@ from tkinter import Tk, TclError
 import pytest
 
 from interfaces import FindErrorsInterface
-from models.errors_summary import FIND_ERRORS_OPTIONS
+from models.review_summary import FIND_ERRORS_OPTIONS
 
 THEME = {"background_color": "#363636", "text_color": "#FFFFFF", "button_color": "#292929"}
 
@@ -20,7 +20,7 @@ def interface():
     root.destroy()
 
 
-def test_options_match_the_errors_summary_and_model_indexes(interface):
+def test_options_match_the_review_summary_and_model_indexes(interface):
     labels = list(interface.combobox_option["values"])
 
     assert labels == ["IDFP", "#NOTA", "PD", "Tipo Servicio", "Servicio incorrecto", "Cliente público"]

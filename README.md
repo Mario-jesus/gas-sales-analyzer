@@ -9,7 +9,7 @@ Gas Sales Analyzer es una herramienta profesional diseñada para analizar y proc
 ## ✨ Características Principales
 
 ### 🔧 Funcionalidades de Análisis
-- **Resumen de Errores**: Ejecuta todas las revisiones de errores y diferencias de precio de una sola vez y muestra solo las que encontraron errores: cuántas filas y en qué pantalla/opción revisarlas (la tabla queda vacía si no hay errores)
+- **Resumen de Revisiones**: Ejecuta de una sola vez todas las revisiones que no necesitan datos del usuario y muestra solo las que encontraron algo: cuántas filas y en qué pantalla/opción revisarlas (la tabla queda vacía si no hay nada que revisar)
 - **Análisis de IVA**: Verificación y cálculo de impuestos aplicados
 - **Análisis de Errores**: Detección automática de inconsistencias en los datos, incluida la opción **Cliente público**: cada cliente público solo puede aparecer con distribuidores de su tipo (AUTOTANQUE, ESTACION o PORTATIL). Por ahora las combinaciones están definidas en `PUBLIC_CLIENT_RULES` (`models/find_errors.py`)
 - **Formas de Pago**: Análisis detallado de métodos de pago utilizados, con sumatoria, conteo y servicios que facturan agrupados por forma de pago, por distribuidor, o por distribuidor y cliente (estas dos últimas muestran también la forma de pago; el selector de forma de pago elige todas o una específica)
@@ -94,7 +94,7 @@ Para agregar una dependencia usa `uv add <paquete>` (o `uv add --dev <paquete>` 
 
 Utiliza el menú **Herramientas** para acceder a los diferentes tipos de análisis:
 
-- **Resumen de errores**: Vista general de todas las revisiones; indica dónde ir a ver el detalle
+- **Resumen de revisiones**: Vista general de todas las revisiones; indica dónde ir a ver el detalle
 - **Analizar IVA**: Verificación de cálculos de impuestos
 - **Analizar errores**: Detección de inconsistencias
 - **Forma de pago**: Análisis de métodos de pago
@@ -108,7 +108,7 @@ Utiliza el menú **Herramientas** para acceder a los diferentes tipos de anális
 uv run pytest
 ```
 
-Los tests usan [pytest](https://docs.pytest.org/) y replican la estructura del código: el test de `<paquete>/<módulo>.py` va en `tests/<paquete>/test_<módulo>.py` (por ejemplo, `models/errors_summary.py` → `tests/models/test_errors_summary.py`).
+Los tests usan [pytest](https://docs.pytest.org/) y replican la estructura del código: el test de `<paquete>/<módulo>.py` va en `tests/<paquete>/test_<módulo>.py` (por ejemplo, `models/review_summary.py` → `tests/models/test_review_summary.py`).
 
 ## 🎨 Personalización
 

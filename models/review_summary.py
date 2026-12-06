@@ -15,8 +15,8 @@ TYPE_SALE_OPTIONS = ["ESTACIONES", "ESTACIONARIO", "PORTATIL"]
 SUMMARY_COLUMNS = ["Filas", "Revisión", "Dónde revisar", "Estado"]
 
 
-class ErrorsSummaryModel:
-    """Runs every error check without user input and reports only how many rows each one found."""
+class ReviewSummaryModel:
+    """Runs every check that needs no user input and reports only how many rows each one found."""
 
     def __init__(self, columns: DataFrameType, dataframe: DataFrame) -> None:
         self._columns = columns
@@ -42,7 +42,7 @@ class ErrorsSummaryModel:
         return checks
 
     def summarize(self) -> DataFrame:
-        """Return only the checks that found errors or could not run; empty when everything is clean."""
+        """Return only the checks that found rows or could not run; empty when there is nothing to review."""
         rows = []
         for name, location, check in self.__checks():
             try:

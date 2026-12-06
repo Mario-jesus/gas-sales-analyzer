@@ -3,7 +3,7 @@ import pytest
 from numpy import nan
 from pandas import DataFrame
 
-from models import ErrorsSummaryModel
+from models import ReviewSummaryModel
 
 COLUMNS = {
     'nota': '# Nota Entreg.', 'desc_dist': 'Descripción del Distribuidor',
@@ -49,7 +49,7 @@ def dataframe() -> DataFrame:
 
 
 def test_summary_lists_only_checks_with_errors_starting_with_row_count(dataframe):
-    summary = ErrorsSummaryModel(COLUMNS, dataframe).summarize()
+    summary = ReviewSummaryModel(COLUMNS, dataframe).summarize()
 
     assert list(summary.columns) == ["Filas", "Revisión", "Dónde revisar", "Estado"]
     assert [tuple(row) for row in summary.itertuples(index=False)] == [
@@ -66,7 +66,7 @@ def test_summary_lists_only_checks_with_errors_starting_with_row_count(dataframe
 def test_summary_is_empty_when_no_check_finds_errors(dataframe):
     clean = dataframe.iloc[0:0]
 
-    summary = ErrorsSummaryModel(COLUMNS, clean).summarize()
+    summary = ReviewSummaryModel(COLUMNS, clean).summarize()
 
     assert summary.empty
     assert list(summary.columns) == ["Filas", "Revisión", "Dónde revisar", "Estado"]
@@ -75,7 +75,7 @@ def test_summary_is_empty_when_no_check_finds_errors(dataframe):
 def test_failing_check_is_reported_and_other_checks_still_run(dataframe):
     dataframe = dataframe.drop(columns=[COLUMNS['cilindro']])
 
-    summary = ErrorsSummaryModel(COLUMNS, dataframe).summarize().set_index("Revisión")
+    summary = ReviewSummaryModel(COLUMNS, dataframe).summarize().set_index("Revisión")
 
     assert summary.loc["IDFP", "Filas"] == 2
     assert summary.loc["IDFP", "Estado"] == "Con errores"
@@ -86,6 +86,6 @@ def test_failing_check_is_reported_and_other_checks_still_run(dataframe):
 def test_summary_does_not_modify_the_loaded_dataframe(dataframe):
     original = dataframe.copy()
 
-    ErrorsSummaryModel(COLUMNS, dataframe).summarize()
+    ReviewSummaryModel(COLUMNS, dataframe).summarize()
 
     assert dataframe.equals(original)
