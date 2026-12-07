@@ -4,6 +4,7 @@ from tkinter import Tk, Frame, Label, Button, Entry, Event
 from tkinter.font import Font
 from tkinter.ttk import Combobox
 from math import isnan
+from traceback import walk_tb
 from pandastable import Table, TableModel
 from pandas import DataFrame
 
@@ -16,6 +17,18 @@ class SafeTableModel(TableModel):
     def getlongestEntry(self, colindex, n=500):
         longest = super().getlongestEntry(colindex, n)
         return 1 if longest is None or isnan(longest) else int(longest)
+
+
+def is_empty_table_interaction(tb) -> bool:
+    """True when an error was raised by pandastable while the user clicked, scrolled or used the keyboard
+    on a table without rows or columns (e.g. after "Limpiar" or an empty summary). pandastable does not
+    guard those cases; there is nothing to select, so the error is harmless and must not alarm users."""
+    for frame, _ in walk_tb(tb):
+        widget = frame.f_locals.get("self")
+        table = widget if isinstance(widget, Table) else getattr(widget, "table", None)
+        if isinstance(table, Table) and frame.f_code.co_name.startswith("handle_"):
+            return table.model.df.empty
+    return False
 
 
 def create_table(master, dataframe: DataFrame) -> Table:
@@ -40,6 +53,11 @@ class Base(Frame):
     def _reset(self):
         self.table0 = create_table(self.fr_table0, DataFrame())
         self.table0.show()
+
+    def clear_results(self) -> None:
+        """Remove the results shown (tables and totals) but not what the user typed.
+        Used when an action fails, so a previous result is never mistaken for the new one."""
+        Base._reset(self)
 
     def showDataFrame(self, dataframe):
         self.table0 = create_table(self.fr_table0, dataframe)

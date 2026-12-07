@@ -9,12 +9,20 @@ from tkinter.font import Font
 from pandas import DataFrame
 from warnings import simplefilter
 from random import choice
+from datetime import datetime
+from os import path
+from traceback import format_exception
 from dotenv import load_dotenv
 from controllers import LoginController, SettingController, AnalyzeVatController, FindErrorsController, ReviewSummaryController, AnalyzePaymentMethodController, AnalyzeInvoicesController, SalesControlController, AnalyzeTypeSaleController, KilosOfSeasonsController, AnalyzeQuantityServicesController
 from models import File
 from models.types import ThemeLiteralType
+from interfaces.base import is_empty_table_interaction
 
 load_dotenv()
+
+# Written next to setting.config; the app is built with --noconsole, so errors are otherwise invisible.
+ERROR_LOG = "errores.log"
+
 
 class Main(Tk):
 
@@ -101,6 +109,34 @@ class Main(Tk):
         self.title("Gas sales analyzer")
         self.__import_file()
         self.__run_login(active=True)
+
+    def report_callback_exception(self, exc, value, tb) -> None:
+        """Called by Tk when a button or menu action fails. Without this the error was only printed
+        to a console that does not exist in the built app, and the screen kept the previous result,
+        so users could believe there were no errors."""
+        if is_empty_table_interaction(tb):
+            return
+        screen = getattr(getattr(self.__main, "interface", None), "title", None)
+        screen = screen if isinstance(screen, str) else "la acción solicitada"
+        log_path = path.abspath(ERROR_LOG)
+        try:
+            with open(log_path, "a", encoding="utf-8") as log:
+                log.write(f"[{datetime.now():%Y-%m-%d %H:%M:%S}] {screen}\n")
+                log.write("".join(format_exception(exc, value, tb)) + "\n")
+            where = f"El detalle técnico se guardó en:\n{log_path}"
+        except OSError as error:
+            where = f"No se pudo guardar el detalle técnico en {log_path}: {error}"
+        try:
+            self.__main.interface.clear_results()
+        except Exception:
+            pass  # Reporting the original error matters more than clearing the screen.
+        messagebox.showerror(
+            "Error",
+            f"No se pudo completar '{screen}'.\n"
+            "Los resultados se limpiaron para no confundirlos con datos anteriores; "
+            "no asumas que no hay errores.\n\n"
+            f"{exc.__name__}: {value}\n\n{where}"
+        )
 
     @staticmethod
     def about() -> None:

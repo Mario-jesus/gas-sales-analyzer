@@ -19,6 +19,10 @@ class KilosOfSeasonsInterface(Base):
         super()._reset()
         self.__clean_entries()
 
+    def clear_results(self) -> None:
+        super().clear_results()
+        self.__clean_entries()
+
     def set_total_services(self, value: str | int) -> None:
         self.__clean_entries()
         getattr(self, self.__attribute_total_services).insert(0, value)
