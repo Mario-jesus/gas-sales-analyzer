@@ -33,3 +33,9 @@ def parse_sale_prices(raw: dict[str, str]) -> SalePricesType:
             raise ValueError(f"Precio de venta no válido en '{label}': {text}")
         prices[key] = value
     return prices
+
+
+def load_sale_prices() -> SalePricesType:
+    """Prices persisted in setting.config; empty when the user has not saved any."""
+    from .file import File
+    return File().get_data("sale_prices") or {}
