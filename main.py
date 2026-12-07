@@ -16,6 +16,7 @@ from dotenv import load_dotenv
 from controllers import LoginController, SettingController, AnalyzeVatController, FindErrorsController, ReviewSummaryController, AnalyzePaymentMethodController, AnalyzeInvoicesController, SalesControlController, AnalyzeTypeSaleController, KilosOfSeasonsController, AnalyzeQuantityServicesController
 from models import File
 from models.types import ThemeLiteralType
+from interfaces.base import is_empty_table_interaction
 
 load_dotenv()
 
@@ -113,6 +114,8 @@ class Main(Tk):
         """Called by Tk when a button or menu action fails. Without this the error was only printed
         to a console that does not exist in the built app, and the screen kept the previous result,
         so users could believe there were no errors."""
+        if is_empty_table_interaction(tb):
+            return
         screen = getattr(getattr(self.__main, "interface", None), "title", None)
         screen = screen if isinstance(screen, str) else "la acción solicitada"
         log_path = path.abspath(ERROR_LOG)
