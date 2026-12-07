@@ -77,7 +77,7 @@ Para agregar una dependencia usa `uv add <paquete>` (o `uv add --dev <paquete>` 
 
 2. **Configurar Login**: Establecer credenciales de acceso en el sistema
 
-3. **Precios de venta (opcional)**: Guardar los precios de la semana (litro y kilo, con IVA 8 y 16). Se cargan en *Analizar IVA* y el *Resumen de revisiones* revisa el IVA de cada uno
+3. **Precios de venta (opcional)**: Guardar los precios de la semana (litro y kilo, con IVA 8 y 16). Se cargan en *Analizar IVA* y el *Resumen de revisiones* revisa el IVA de cada uno. Si un precio guardado no aparece en ninguna fila del archivo, el resumen lo marca como *Precio no encontrado en el archivo* para recordar que hay que actualizarlo (los precios cambian cada lunes)
 
 4. **Configurar Columnas**: Mapear las columnas del archivo Excel con los campos del sistema:
    - Nota de Entrega

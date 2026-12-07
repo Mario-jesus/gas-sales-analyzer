@@ -6,7 +6,7 @@ from .find_errors import FindErrorsModel
 from .analyze_type_sale import AnalyzeTypeSaleModel
 from .analyze_invoices import AnalyzeInvoicesModel
 from .analyze_vat import AnalyzeVatModel
-from .sale_prices import PRODUCTS, VATS, SalePricesType, sale_price_key
+from .sale_prices import PRODUCTS, VATS, SALE_PRICE_LABELS, SalePricesType, sale_price_key
 
 # Option labels must match the comboboxes of the screens the user is sent to.
 FIND_ERRORS_MENU = "Analizar errores"
@@ -21,6 +21,8 @@ INVOICES_SUMMARY_OPTION = 0  # Only "FACTURA" (invoices of 2,000 or more) is rel
 
 STATUS_ERRORS = "Con errores"
 STATUS_TO_REVIEW = "Por revisar"
+STATUS_PRICE_NOT_FOUND = "Precio no encontrado en el archivo"
+SALE_PRICES_LOCATION = "Configuración > Precios de venta"
 
 SUMMARY_COLUMNS = ["Filas", "Revisión", "Dónde revisar", "Estado"]
 
@@ -32,8 +34,10 @@ def vat_location(product: str, vat: int) -> str:
 class Check(NamedTuple):
     name: str
     location: str
-    status: str  # Status shown when the check finds rows.
+    status: str  # Status shown when the check is reported.
     run: Callable[[], DataFrame]
+    # Most checks report rows they find; some report when they find none (e.g. an outdated price).
+    report_when_empty: bool = False
 
 
 class ReviewSummaryModel:
@@ -68,9 +72,18 @@ class ReviewSummaryModel:
                 ))
         for product in PRODUCTS:
             for vat_rate in VATS:
-                price = self.sale_prices.get(sale_price_key(product, vat_rate))
+                key = sale_price_key(product, vat_rate)
+                price = self.sale_prices.get(key)
                 if price is None:
                     continue
+                # A current weekly price is always sold; if it is missing, it was probably not updated.
+                checks.append(Check(
+                    f"Precio {SALE_PRICE_LABELS[key]} ({price})",
+                    SALE_PRICES_LOCATION,
+                    STATUS_PRICE_NOT_FOUND,
+                    lambda price=price: self.df[self.df[self._columns["precio"]] == price],
+                    report_when_empty=True
+                ))
                 checks.append(Check(
                     f"Precio {price} con IVA distinto de {vat_rate}",
                     vat_location(product, vat_rate),
@@ -97,7 +110,7 @@ class ReviewSummaryModel:
                 # and it is still reported because it was not verified to be clean.
                 count = None
                 status = f"No se pudo revisar: {type(error).__name__}"
-            if count == 0:
+            if count is not None and (count == 0) != check.report_when_empty:
                 continue
             rows.append([count, check.name, check.location, status])
         return DataFrame(rows, columns=SUMMARY_COLUMNS, dtype=object)

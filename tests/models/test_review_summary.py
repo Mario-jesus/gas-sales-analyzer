@@ -99,6 +99,27 @@ def test_summary_checks_the_vat_of_every_persisted_sale_price(dataframe):
     assert names.index("Precio 20.0 con IVA distinto de 8") == names.index("Diferencia de precio ESTACIONARIO IVA al 8") + 1
 
 
+def test_persisted_price_missing_from_the_file_is_reported_as_outdated(dataframe):
+    # 99.0 is not sold in the fixture: the saved price is probably from another week.
+    prices = {"litro_8": 20.0, "litro_16": None, "kilo_8": 99.0, "kilo_16": None}
+
+    summary = ReviewSummaryModel(COLUMNS, dataframe, prices).summarize()
+
+    rows = [tuple(row) for row in summary.itertuples(index=False)]
+    assert (0, "Precio Kilo IVA 8 (99.0)", "Configuración > Precios de venta", "Precio no encontrado en el archivo") in rows
+    assert (2, "Precio 20.0 con IVA distinto de 8", "Analizar IVA > LITRO > IVA al 8", "Con errores") in rows
+    assert not any(row[1] == "Precio 99.0 con IVA distinto de 8" for row in rows)
+
+
+def test_price_check_that_cannot_run_is_reported(dataframe):
+    dataframe = dataframe.drop(columns=[COLUMNS['precio']])
+
+    summary = ReviewSummaryModel(COLUMNS, dataframe, {"litro_8": 20.0}).summarize().set_index("Revisión")
+
+    assert summary.loc["Precio Litro IVA 8 (20.0)", "Estado"] == "No se pudo revisar: KeyError"
+    assert summary.loc["Precio 20.0 con IVA distinto de 8", "Estado"] == "No se pudo revisar: KeyError"
+
+
 def test_summary_without_persisted_sale_prices_has_no_vat_checks(dataframe):
     for prices in (None, {}, {"litro_8": None}):
         summary = ReviewSummaryModel(COLUMNS, dataframe, prices).summarize()
