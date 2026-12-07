@@ -9,6 +9,7 @@ class File:
     __filename = "setting.config"
     __theme: ThemeLiteralType | None = None
     __ciphered_login_data: None = None
+    __sale_prices: dict = {}
     __sheet_data: SheetDataType = {'start_header': 7, 'sheet_name': 'Hoja1'}
     __columns: DataFrameType = {
         'nota': '# Nota Entreg.', 'desc_dist': 'Descripción del Distribuidor',
@@ -32,6 +33,8 @@ class File:
                 self.__columns = data.get("columns", self.__columns)
                 self.__theme = data.get("theme", self.__theme)
                 self.__ciphered_login_data = data.get("ciphered_login_data", self.__ciphered_login_data)
+                # Optional; configs saved before sale prices existed do not have it.
+                self.__sale_prices = data.get("sale_prices", self.__sale_prices)
         else:
             self.__dump_file()
 
@@ -41,7 +44,8 @@ class File:
                 "sheet_data": self.__sheet_data,
                 "columns": self.__columns,
                 "theme": self.__theme,
-                "ciphered_login_data": self.__ciphered_login_data
+                "ciphered_login_data": self.__ciphered_login_data,
+                "sale_prices": self.__sale_prices
             }, FILE)
 
     def get_data(self, key: FileDataLiteralType = None) -> (FileDataType | SheetDataType | DataFrameType | str | None):
@@ -50,7 +54,8 @@ class File:
                 "sheet_data": self.__sheet_data,
                 "columns": self.__columns,
                 "theme": self.__theme,
-                "ciphered_login_data": self.__ciphered_login_data
+                "ciphered_login_data": self.__ciphered_login_data,
+                "sale_prices": self.__sale_prices
             }
         if key == "sheet_data":
             return self.__sheet_data
@@ -60,6 +65,8 @@ class File:
             return self.__theme
         elif key == "ciphered_login_data":
             return self.__ciphered_login_data
+        elif key == "sale_prices":
+            return self.__sale_prices
         else:
             return None
 
@@ -73,4 +80,6 @@ class File:
                 self.__theme = value
             elif key == "ciphered_login_data":
                 self.__ciphered_login_data = value
+            elif key == "sale_prices":
+                self.__sale_prices = value
         self.__dump_file()

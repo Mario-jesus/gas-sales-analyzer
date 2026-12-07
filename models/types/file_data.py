@@ -21,7 +21,8 @@ FileDataLiteralType = Literal[
     "sheet_data",
     "columns",
     "theme",
-    "ciphered_login_data"
+    "ciphered_login_data",
+    "sale_prices"
 ]
 
 
@@ -58,3 +59,4 @@ class FileDataType(TypedDict):
     columns: DataFrameType | None
     theme: ThemeLiteralType | None
     ciphered_login_data: str | None
+    sale_prices: dict[str, float | None]

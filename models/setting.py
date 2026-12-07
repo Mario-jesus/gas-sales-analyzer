@@ -71,8 +71,12 @@ class SettingModel:
         self.__format_dataframe()
         return True
 
-    def update_file(self, sheet_data: dict, columns_data: dict) -> None:
-        File().set_data({"sheet_data": sheet_data, "columns": columns_data})
+    @staticmethod
+    def get_sale_prices() -> dict:
+        return File().get_data("sale_prices") or {}
+
+    def update_file(self, sheet_data: dict, columns_data: dict, sale_prices: dict) -> None:
+        File().set_data({"sheet_data": sheet_data, "columns": columns_data, "sale_prices": sale_prices})
         self.__sheet_data = sheet_data
         self.__cols = columns_data
         messagebox.showinfo("Configuración", "La información se ha actualizado correctamente . . .")

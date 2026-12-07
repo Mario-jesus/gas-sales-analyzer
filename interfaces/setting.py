@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
-from tkinter import Tk, Frame, Label, Button, Entry, Event
+from tkinter import Tk, Frame, Label, Button, Entry, Event, messagebox
 from tkinter.font import Font
+from models.sale_prices import SALE_PRICE_LABELS
 
 
 class SettingInterface(Frame):
@@ -17,7 +18,7 @@ class SettingInterface(Frame):
         self.__button_color = theme.get("button_color")
         super().__init__(master, bg=self.__background_color)
         self.pack(fill="both", expand=True)
-        master.geometry("950x520")
+        master.geometry("950x580")
         self.__create_widgets()
 
     def get_sheet_data(self) -> dict[str, (str | int)]:
@@ -36,6 +37,19 @@ class SettingInterface(Frame):
     def set_entries_data(self, entries: dict[str, str]) -> None:
         for entry in self.__entries:
             getattr(self, f"c_{entry}").insert(0, entries.get(entry, ""))
+
+    def get_sale_prices(self) -> dict[str, str]:
+        return {key: getattr(self, f"sale_price_{key}").get() for key in SALE_PRICE_LABELS}
+
+    def set_sale_prices(self, prices: dict) -> None:
+        for key in SALE_PRICE_LABELS:
+            entry = getattr(self, f"sale_price_{key}")
+            entry.delete(0, "end")
+            value = prices.get(key)
+            entry.insert(0, "" if value is None else str(value))
+
+    def show_error(self, message: str) -> None:
+        messagebox.showerror("Configuración", message)
 
     def set_sheet_name_status(self, status: bool) -> None:
         text, fg = ("✔", "#00ff00") if status else ("✘", "#ff0000")
@@ -95,6 +109,16 @@ class SettingInterface(Frame):
         self.btn_update.pack(side="left", ipadx=5, padx=20)
         self.btn_update.bind("<Enter>", self.__on_enter)
         self.btn_update.bind("<Leave>", self.__on_leave)
+
+        # ----------------- Precios de venta (opcional) -----------------
+        fr_prices = Frame(widgets, bg=self.__background_color)
+        fr_prices.pack(pady=(0, 20))
+        Label(fr_prices, text="Precios de venta:", font=arial_12, bg=self.__background_color, fg=self.__text_color).pack(side="left", padx=10)
+        for key, label in SALE_PRICE_LABELS.items():
+            Label(fr_prices, text=f"{label}:", font=arial_12, bg=self.__background_color, fg=self.__text_color).pack(side="left", padx=(10, 5))
+            entry = Entry(fr_prices, width=6, justify="center", font=arial_12)
+            entry.pack(side="left")
+            setattr(self, f"sale_price_{key}", entry)
 
         # ----------------- Marco de las entradas -----------------
         fr_content = Frame(widgets, bg=self.__background_color)
