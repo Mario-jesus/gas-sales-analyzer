@@ -21,6 +21,12 @@ class SalesControlInterface(Base):
         getattr(self, self.__attribute_kilos).delete(0, "end")
         getattr(self, self.__attribute_amount).delete(0, "end")
 
+    def clear_results(self) -> None:
+        super().clear_results()
+        self.table1 = create_table(self.fr_table1, DataFrame())
+        self.table1.show()
+        self.__clean_entries()
+
     def _reset(self) -> None:
         super()._reset()
         self.table1 = create_table(self.fr_table1, DataFrame())

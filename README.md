@@ -104,6 +104,10 @@ Utiliza el menú **Herramientas** para acceder a los diferentes tipos de anális
 - **Control de ventas**: Monitoreo de ventas
 - **Y más...**
 
+## ⚠️ Errores
+
+Si una acción falla (por ejemplo, un archivo con un formato inesperado), la aplicación muestra un mensaje con la pantalla y el error, limpia los resultados de esa pantalla para que no se confundan con datos anteriores y guarda el detalle técnico en `errores.log`, junto a `setting.config`. Comparte ese archivo con quien dé soporte para corregir el error.
+
 ## 🧪 Pruebas
 
 ```bash

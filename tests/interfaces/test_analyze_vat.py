@@ -85,3 +85,14 @@ def test_summary_locations_use_the_screen_title_and_selector_labels(interface):
         for vat_label in interface.cmb_vat["values"]:
             vat = int(vat_label.rsplit(" ", 1)[1])
             assert vat_location(product, vat) == f"{interface.title} > {product} > {vat_label}"
+
+
+def test_clear_results_keeps_the_typed_price(interface):
+    from pandas import DataFrame
+    interface.sale_price.insert(0, "10.18")
+    interface.showDataFrame(DataFrame({"a": [1]}))
+
+    interface.clear_results()
+
+    assert interface.table0.model.df.empty
+    assert interface.sale_price.get() == "10.18"

@@ -21,6 +21,10 @@ class AnalyzeQuantityServicesInterface(Base):
         super()._reset()
         self.__clean_entries()
 
+    def clear_results(self) -> None:
+        super().clear_results()
+        self.__clean_entries()
+
     def create_combobox_n_dist(self, dists: list):
         if len(dists) > 1: dists.insert(0, "TODOS")
         self.create_combobox(self.fr_row1, self.__attribute_combobox_n_dist, dists, 13)

@@ -41,6 +41,11 @@ class Base(Frame):
         self.table0 = create_table(self.fr_table0, DataFrame())
         self.table0.show()
 
+    def clear_results(self) -> None:
+        """Remove the results shown (tables and totals) but not what the user typed.
+        Used when an action fails, so a previous result is never mistaken for the new one."""
+        Base._reset(self)
+
     def showDataFrame(self, dataframe):
         self.table0 = create_table(self.fr_table0, dataframe)
         self.table0.show()

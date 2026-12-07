@@ -68,6 +68,10 @@ class AnalyzePaymentMethodInterface(Base):
         super()._reset()
         self.__clean_entries()
 
+    def clear_results(self) -> None:
+        super().clear_results()
+        self.__clean_entries()
+
     def row1(self) -> None:
         super().row1()
         self.create_combobox(self.fr_row1, self.__attribute_cmb_group, [label for label, _ in self.__group_options], 26)
