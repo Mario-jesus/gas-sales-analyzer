@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 from interfaces import SettingInterface
 from models import SettingModel
+from models.sale_prices import parse_sale_prices
 
 
 class SettingController:
@@ -17,6 +18,7 @@ class SettingController:
         # Establecer los datos del archivo 'setting.conf' en las entradas del GUI
         self.interface.set_sheet_data(sheet_data)
         self.interface.set_entries_data(columns)
+        self.interface.set_sale_prices(self.model.get_sale_prices())
         if dataframe is not None:
            self.validate_dataframe() 
 
@@ -26,9 +28,16 @@ class SettingController:
             self.validate_dataframe()
 
     def update(self) -> None:
+        try:
+            sale_prices = parse_sale_prices(self.interface.get_sale_prices())
+        except ValueError as error:
+            # Nothing is saved until every typed price is valid.
+            self.interface.show_error(str(error))
+            return
         self.model.update_file(
             self.interface.get_sheet_data(),
-            self.interface.get_entries_data()
+            self.interface.get_entries_data(),
+            sale_prices
         )
         self.validate_dataframe()
 

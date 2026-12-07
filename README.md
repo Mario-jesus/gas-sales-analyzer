@@ -9,8 +9,8 @@ Gas Sales Analyzer es una herramienta profesional diseñada para analizar y proc
 ## ✨ Características Principales
 
 ### 🔧 Funcionalidades de Análisis
-- **Resumen de Revisiones**: Ejecuta de una sola vez todas las revisiones que no necesitan datos del usuario (errores, diferencias de precio y facturas de 2,000 o más) y muestra solo las que encontraron algo: cuántas filas, en qué pantalla/opción revisarlas y si son errores o filas por revisar (la tabla queda vacía si no hay nada que revisar)
-- **Análisis de IVA**: Verificación y cálculo de impuestos aplicados
+- **Resumen de Revisiones**: Ejecuta de una sola vez todas las revisiones que no necesitan datos del usuario (errores, diferencias de precio, IVA de los precios de venta guardados y facturas de 2,000 o más) y muestra solo las que encontraron algo: cuántas filas, en qué pantalla/opción revisarlas y si son errores o filas por revisar (la tabla queda vacía si no hay nada que revisar)
+- **Análisis de IVA**: Verificación y cálculo de impuestos aplicados; carga el precio de venta guardado para el producto (litro/kilo) y el IVA seleccionados
 - **Análisis de Errores**: Detección automática de inconsistencias en los datos, incluida la opción **Cliente público**: cada cliente público solo puede aparecer con distribuidores de su tipo (AUTOTANQUE, ESTACION, PORTATIL o TIENDA). Por ahora las combinaciones están definidas en `PUBLIC_CLIENT_RULES` (`models/find_errors.py`)
 - **Formas de Pago**: Análisis detallado de métodos de pago utilizados, con sumatoria, conteo y servicios que facturan agrupados por forma de pago, por distribuidor, o por distribuidor y cliente (estas dos últimas muestran también la forma de pago; el selector de forma de pago elige todas o una específica)
 - **Análisis de Facturas**: Revisión y validación de datos de facturación
@@ -77,7 +77,9 @@ Para agregar una dependencia usa `uv add <paquete>` (o `uv add --dev <paquete>` 
 
 2. **Configurar Login**: Establecer credenciales de acceso en el sistema
 
-3. **Configurar Columnas**: Mapear las columnas del archivo Excel con los campos del sistema:
+3. **Precios de venta (opcional)**: Guardar los precios de la semana (litro y kilo, con IVA 8 y 16). Se cargan en *Analizar IVA* y el *Resumen de revisiones* revisa el IVA de cada uno. Si un precio guardado no aparece en ninguna fila del archivo, el resumen lo marca como *Precio no encontrado en el archivo* para recordar que hay que actualizarlo (los precios cambian cada lunes)
+
+4. **Configurar Columnas**: Mapear las columnas del archivo Excel con los campos del sistema:
    - Nota de Entrega
    - Descripción del Distribuidor
    - Precio de Venta

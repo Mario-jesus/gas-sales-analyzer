@@ -4,6 +4,7 @@ from pandas import read_excel, to_numeric, DataFrame
 from os import path
 from .types import DataFrameType, SheetDataType
 from .file import File
+from .sale_prices import load_sale_prices
 
 
 class SettingModel:
@@ -71,8 +72,12 @@ class SettingModel:
         self.__format_dataframe()
         return True
 
-    def update_file(self, sheet_data: dict, columns_data: dict) -> None:
-        File().set_data({"sheet_data": sheet_data, "columns": columns_data})
+    @staticmethod
+    def get_sale_prices() -> dict:
+        return load_sale_prices()
+
+    def update_file(self, sheet_data: dict, columns_data: dict, sale_prices: dict) -> None:
+        File().set_data({"sheet_data": sheet_data, "columns": columns_data, "sale_prices": sale_prices})
         self.__sheet_data = sheet_data
         self.__cols = columns_data
         messagebox.showinfo("Configuración", "La información se ha actualizado correctamente . . .")

@@ -182,6 +182,11 @@ class Main(Tk):
         if self.__main and self.__menu_bar:
             self.__main.destroy()
             self.__menu_bar.destroy()
+        # Read the configuration on every screen change so columns and sheet saved in
+        # "Configuración" apply right away instead of after restarting the app.
+        config = File()
+        self.__columns = config.get_data("columns")
+        self.__sheet_data = config.get_data("sheet_data")
         if obj is SettingController:
             self.__main = obj(
                 self,
