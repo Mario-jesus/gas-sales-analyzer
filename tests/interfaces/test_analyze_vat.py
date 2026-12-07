@@ -53,14 +53,24 @@ def test_changing_the_selection_loads_its_persisted_price(interface):
     assert interface.get_currentvat() == 16
 
 
-def test_selection_without_persisted_price_keeps_the_typed_price(interface):
+def test_selection_without_persisted_price_clears_the_previous_price(interface):
+    # kilo_16 is not persisted: keeping 10.18 (litro IVA 8) would analyze the wrong price.
     interface.set_sale_prices(PRICES)
-    interface.sale_price.delete(0, "end")
-    interface.sale_price.insert(0, "20.25")
 
     select(interface, "KILO", "IVA al 16")
 
-    assert interface.sale_price.get() == "20.25"
+    assert interface.sale_price.get() == ""
+
+
+def test_without_any_persisted_price_the_typed_price_is_kept(interface):
+    for prices in ({}, {"litro_8": None, "litro_16": None, "kilo_8": None, "kilo_16": None}):
+        interface.set_sale_prices(prices)
+        interface.sale_price.delete(0, "end")
+        interface.sale_price.insert(0, "20.25")
+
+        select(interface, "KILO", "IVA al 16")
+
+        assert interface.sale_price.get() == "20.25"
 
 
 def test_without_persisted_prices_the_entry_starts_empty(interface):

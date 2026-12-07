@@ -29,14 +29,16 @@ class AnalyzeVatInterface(Base):
         self.__load_sale_price()
 
     def __load_sale_price(self, *_) -> None:
+        if not any(price is not None for price in self.__sale_prices.values()):
+            # The user does not persist prices: keep whatever they typed.
+            return
         product = getattr(self, self.__attribute_cmb_product).get()
         price = self.__sale_prices.get(sale_price_key(product, self.get_currentvat()))
-        if price is None:
-            # Without a persisted price, keep whatever the user typed.
-            return
         entry = getattr(self, self.__attribute_sale_price)
         entry.delete(0, "end")
-        entry.insert(0, str(price))
+        # Clear it when this selection has no persisted price, so another product's price is never kept.
+        if price is not None:
+            entry.insert(0, str(price))
 
     def row1(self) -> None:
         super().row1()
