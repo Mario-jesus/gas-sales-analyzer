@@ -38,7 +38,7 @@ class KilosOfSeasonsInterface(Base):
             "NO AGRUPAR", "AGRUPAR"
         ], 13)
         self.create_combobox(self.fr_row1, self.__attribute_combobox_n_client, [
-            "TODOS", "0090007", "0071260", "0071261", "0067549", "0067355", "0014595", "0000002"
+            "TODOS", "0090007", "0071260", "0071261", "0071249", "0014595", "0000002"
         ], 13)
         self.create_combobox(self.fr_row1, self.__attribute_combobox_id_boom, [
             "TODOS", "0F1", "0F2", "006", "409", "565", "704", "743", "805", "821"

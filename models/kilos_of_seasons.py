@@ -2,6 +2,11 @@
 from pandas import pivot_table, DataFrame
 from .types import DataFrameType
 
+# Public clients and distributors shown in this screen (and listed in its selectors).
+# 0067355 and 0067549 are old codes replaced by 0071260 and 0071261.
+KILOS_OF_SEASONS_CLIENTS = ["0090007", "0071260", "0071261", "0071249", "0014595", "0000002"]
+KILOS_OF_SEASONS_DISTRIBUTORS = ["0F1", "0F2", "006", "409", "565", "704", "743", "805", "821"]
+
 class KilosOfSeasonsModel:
 
     __filtered_df: DataFrame | None = None
@@ -11,8 +16,8 @@ class KilosOfSeasonsModel:
         self.df = dataframe
 
     def __set_filtered_dataframe(self, current_client: str, current_n_dist: str) -> None:
-        client_list = ["0090007", "0071260", "0071261", "0067549", "0067355", "0014595", "0000002"]
-        dist_list = ["0F1", "0F2", "006", "409", "565", "704", "743", "805", "821"]
+        client_list = KILOS_OF_SEASONS_CLIENTS
+        dist_list = KILOS_OF_SEASONS_DISTRIBUTORS
         dataframe = self.df[
             [
                 'Fila', self.__cols['nota'], self.__cols['nombre_cliente'],
