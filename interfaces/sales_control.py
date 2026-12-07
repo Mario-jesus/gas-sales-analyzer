@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from .base import Base, Table, DataFrame, Frame
+from .base import Base, DataFrame, Frame, create_table
 
 
 class SalesControlInterface(Base):
@@ -23,7 +23,7 @@ class SalesControlInterface(Base):
 
     def _reset(self) -> None:
         super()._reset()
-        self.table1 = Table(self.fr_table1, dataframe=DataFrame(), showtoolbar=False, showstatusbar=True, editable=False)
+        self.table1 = create_table(self.fr_table1, DataFrame())
         self.table1.show()
         getattr(self, self.__attribute_n_dist).delete(0, "end")
         getattr(self, f"initial_{self.__attribute_totalizer_frame}").delete(0, "end")
@@ -55,7 +55,7 @@ class SalesControlInterface(Base):
 
     def showDataFrame(self, dataframes: tuple) -> None:
         super().showDataFrame(dataframes[0])
-        self.table1 = Table(self.fr_table1, dataframe=dataframes[1], showtoolbar=False, showstatusbar=True, editable=False)
+        self.table1 = create_table(self.fr_table1, dataframes[1])
         self.table1.show()
         self.table1.redraw()
 
@@ -88,7 +88,7 @@ class SalesControlInterface(Base):
         super().row2()
         self.fr_table1 = Frame(self.display, bg=self.__background_color)
         self.fr_table1.pack(fill="both", expand=True, padx=10, side="left")
-        self.table1 = Table(self.fr_table1, dataframe=DataFrame(), showtoolbar=False, showstatusbar=True, editable=False)
+        self.table1 = create_table(self.fr_table1, DataFrame())
         self.table1.show()
 
     def row3(self) -> None:

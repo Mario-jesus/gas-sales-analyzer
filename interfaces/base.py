@@ -3,8 +3,23 @@ from typing import Literal, Optional
 from tkinter import Tk, Frame, Label, Button, Entry, Event
 from tkinter.font import Font
 from tkinter.ttk import Combobox
-from pandastable import Table
+from math import isnan
+from pandastable import Table, TableModel
 from pandas import DataFrame
+
+
+class SafeTableModel(TableModel):
+    """pandastable sizes columns from the longest text in each one. With pandas 3 empty cells stay
+    NaN when converted to text, so that length comes back as a float and Table.show() crashes
+    ('numpy.float64' object cannot be interpreted as an integer). Always return an int."""
+
+    def getlongestEntry(self, colindex, n=500):
+        longest = super().getlongestEntry(colindex, n)
+        return 1 if longest is None or isnan(longest) else int(longest)
+
+
+def create_table(master, dataframe: DataFrame) -> Table:
+    return Table(master, model=SafeTableModel(dataframe=dataframe), showtoolbar=False, showstatusbar=True, editable=False)
 
 
 class Base(Frame):
@@ -23,11 +38,11 @@ class Base(Frame):
         self.analyze["state"] = "normal" if active else "disabled"
 
     def _reset(self):
-        self.table0 = Table(self.fr_table0, dataframe=DataFrame(), showtoolbar=False, showstatusbar=True, editable=False)
+        self.table0 = create_table(self.fr_table0, DataFrame())
         self.table0.show()
 
     def showDataFrame(self, dataframe):
-        self.table0 = Table(self.fr_table0, dataframe=dataframe, showtoolbar=False, showstatusbar=True, editable=False)
+        self.table0 = create_table(self.fr_table0, dataframe)
         self.table0.show()
         self.table0.redraw()
 
@@ -114,7 +129,7 @@ class Base(Frame):
         self.display.pack(fill="both", expand=True, padx=40, pady=20)
         self.fr_table0 = Frame(self.display, bg=self.__background_color)
         self.fr_table0.pack(fill="both", expand=True, padx=10, side="left")
-        self.table0 = Table(self.fr_table0, dataframe=DataFrame(), showtoolbar=False, showstatusbar=True, editable=False)
+        self.table0 = create_table(self.fr_table0, DataFrame())
         self.table0.show()
 
     def row3(self):

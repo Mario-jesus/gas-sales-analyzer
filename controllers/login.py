@@ -29,7 +29,7 @@ class LoginController:
 
     def login(self):
         login_data = self.interface.get_login_data()
-        if login_data is None and not login_data.get("type_interface") == "login":
+        if login_data is None or login_data.get("type_interface") != "login":
             return
         is_login, message = self.model.login(
             login_data.get("username"),
@@ -42,7 +42,7 @@ class LoginController:
 
     def reset_password(self):
         login_data = self.interface.get_login_data()
-        if login_data is None and not login_data.get("type_interface") == "reset_password":
+        if login_data is None or login_data.get("type_interface") != "reset_password":
             return
         is_saved, message = self.model.change_password(
             login_data.get("username"),

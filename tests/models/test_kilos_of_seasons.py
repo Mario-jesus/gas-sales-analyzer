@@ -1,9 +1,10 @@
 # -*- coding: utf-8 -*-
 import pytest
 from numpy import nan
-from pandas import DataFrame
+from pandas import DataFrame, concat
 
 from models import KilosOfSeasonsModel
+from models.kilos_of_seasons import KILOS_OF_SEASONS_CLIENTS, KILOS_OF_SEASONS_DISTRIBUTORS
 
 COLUMNS = {
     'nota': '# Nota Entreg.', 'desc_dist': 'Descripción del Distribuidor',
@@ -36,6 +37,25 @@ def dataframe() -> DataFrame:
     ])
     df.insert(0, 'Fila', range(9, 9 + len(df)))
     return df
+
+
+def test_only_current_public_clients_are_listed(dataframe):
+    c = C
+    extra = DataFrame([
+        {'Fila': 30, c['no_client']: "0071249", c['n_dist']: "006", c['desc_dist']: "ESTACION PAKALNA",
+         c['desc_tipo_v']: "CONTADO", c['kilos']: 1.0, c['litros']: 2.0, c['venta_f_f']: 20.0},
+        # Old codes replaced by 0071260 and 0071261
+        {'Fila': 31, c['no_client']: "0067355", c['n_dist']: "0F2", c['desc_dist']: "ESTACION PALENQUE",
+         c['desc_tipo_v']: "CONTADO", c['kilos']: 1.0, c['litros']: 2.0, c['venta_f_f']: 20.0},
+        {'Fila': 32, c['no_client']: "0067549", c['n_dist']: "0F2", c['desc_dist']: "ESTACION PALENQUE",
+         c['desc_tipo_v']: "CONTADO", c['kilos']: 1.0, c['litros']: 2.0, c['venta_f_f']: 20.0},
+    ])
+    dataframe = concat([dataframe, extra], ignore_index=True)
+
+    table, total = KilosOfSeasonsModel(COLUMNS, dataframe).analyze_kilos_of_seasons("TODOS", "TODOS", False)
+
+    assert list(table['Fila']) == [9, 10, 11, 12, 30]
+    assert KILOS_OF_SEASONS_CLIENTS == ["0090007", "0071260", "0071261", "0071249", "0014595", "0000002"]
 
 
 def test_rows_show_distributor_description_right_after_distributor_number(dataframe):

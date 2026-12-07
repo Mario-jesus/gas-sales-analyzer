@@ -38,6 +38,10 @@ class AnalyzeQuantityServicesModel:
 
     def __grouped_quantity_services_data(self) -> tuple[DataFrame, int]:
         df = self.__filtered_df
+        columns = [self.__cols['servicio'], self.__cols['n_dist'], 'Cantidad']
+        if df is None or df.empty:
+            # pivot_table cannot name the columns of an empty result; show an empty table instead of failing.
+            return (DataFrame(columns=columns), 0)
         serv = df['Fila'].count()
         out = pivot_table(data=df, index=[
             self.__cols['servicio'], self.__cols['n_dist']
@@ -45,7 +49,7 @@ class AnalyzeQuantityServicesModel:
             'Fila'
         ], aggfunc="count", margins=False, margins_name='Total')
         out = out.reset_index()
-        out.columns = [self.__cols['servicio'], self.__cols['n_dist'], 'Cantidad']
+        out.columns = columns
         return (out,  serv)
 
     def get_dists(self) -> dict[str, list[str]]:

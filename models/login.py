@@ -16,7 +16,6 @@ class LoginModel:
 
     def change_password(self, current_user: str, new_user: str, current_password: str, new_password: str, new_password_repited: str) -> tuple[bool, str]:
         user_decrypt = decrypt(self.__ciphered_login_data, current_password)
-        print(current_user, new_user, user_decrypt)
         if not user_decrypt or not user_decrypt == current_user:
             return (False, "Usuario y/o contraseña incorrectos")
         if not new_password == new_password_repited:
