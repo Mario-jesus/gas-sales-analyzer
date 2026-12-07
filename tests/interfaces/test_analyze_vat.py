@@ -4,6 +4,7 @@ from tkinter import Tk, TclError
 import pytest
 
 from interfaces import AnalyzeVatInterface
+from models.review_summary import VAT_MENU, vat_location
 
 THEME = {"background_color": "#363636", "text_color": "#FFFFFF", "button_color": "#292929"}
 PRICES = {"litro_8": 10.18, "litro_16": 10.93, "kilo_8": 18.85, "kilo_16": None}
@@ -66,3 +67,11 @@ def test_without_persisted_prices_the_entry_starts_empty(interface):
     interface.set_sale_prices({})
 
     assert interface.sale_price.get() == ""
+
+
+def test_summary_locations_use_the_screen_title_and_selector_labels(interface):
+    assert VAT_MENU == interface.title
+    for product in interface.cmb_product["values"]:
+        for vat_label in interface.cmb_vat["values"]:
+            vat = int(vat_label.rsplit(" ", 1)[1])
+            assert vat_location(product, vat) == f"{interface.title} > {product} > {vat_label}"

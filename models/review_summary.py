@@ -5,6 +5,8 @@ from .types import DataFrameType
 from .find_errors import FindErrorsModel
 from .analyze_type_sale import AnalyzeTypeSaleModel
 from .analyze_invoices import AnalyzeInvoicesModel
+from .analyze_vat import AnalyzeVatModel
+from .sale_prices import PRODUCTS, VATS, SalePricesType, sale_price_key
 
 # Option labels must match the comboboxes of the screens the user is sent to.
 FIND_ERRORS_MENU = "Analizar errores"
@@ -12,6 +14,7 @@ FIND_ERRORS_OPTIONS = ["IDFP", "#NOTA", "PD", "Tipo Servicio", "Servicio incorre
 TYPE_SALE_MENU = "Analizar ventas"
 TYPE_SALE_VAT_OPTIONS = ["IVA al 8", "IVA al 16"]
 TYPE_SALE_OPTIONS = ["ESTACIONES", "ESTACIONARIO", "PORTATIL"]
+VAT_MENU = "Analizar IVA"
 INVOICES_MENU = "Analizar facturas"
 INVOICES_OPTIONS = ["FACTURA", "NO FACTURA"]
 INVOICES_SUMMARY_OPTION = 0  # Only "FACTURA" (invoices of 2,000 or more) is relevant for the summary.
@@ -20,6 +23,10 @@ STATUS_ERRORS = "Con errores"
 STATUS_TO_REVIEW = "Por revisar"
 
 SUMMARY_COLUMNS = ["Filas", "Revisión", "Dónde revisar", "Estado"]
+
+
+def vat_location(product: str, vat: int) -> str:
+    return f"{VAT_MENU} > {product} > IVA al {vat}"
 
 
 class Check(NamedTuple):
@@ -32,13 +39,16 @@ class Check(NamedTuple):
 class ReviewSummaryModel:
     """Runs every check that needs no user input and reports only how many rows each one found."""
 
-    def __init__(self, columns: DataFrameType, dataframe: DataFrame) -> None:
+    def __init__(self, columns: DataFrameType, dataframe: DataFrame, sale_prices: SalePricesType | None = None) -> None:
         self._columns = columns
         self.df = dataframe
+        # Weekly prices persisted in the configuration; each one is checked against its VAT.
+        self.sale_prices = sale_prices or {}
 
     def __checks(self) -> list[Check]:
         find_errors = FindErrorsModel(self._columns, self.df)
         type_sale = AnalyzeTypeSaleModel(self._columns, self.df)
+        vat_model = AnalyzeVatModel(self._columns, self.df)
         invoices = AnalyzeInvoicesModel(self._columns, self.df)
         checks = []
         for index, option in enumerate(FIND_ERRORS_OPTIONS):
@@ -55,6 +65,17 @@ class ReviewSummaryModel:
                     f"{TYPE_SALE_MENU} > {vat} > {sale_type}",
                     STATUS_ERRORS,
                     lambda vat_index=vat_index, sale_type=sale_type: type_sale.analyze_type_sale(vat_index, sale_type)
+                ))
+        for product in PRODUCTS:
+            for vat_rate in VATS:
+                price = self.sale_prices.get(sale_price_key(product, vat_rate))
+                if price is None:
+                    continue
+                checks.append(Check(
+                    f"Precio {price} con IVA distinto de {vat_rate}",
+                    vat_location(product, vat_rate),
+                    STATUS_ERRORS,
+                    lambda price=price, vat_rate=vat_rate: vat_model.analyze_vat(price, vat_rate)
                 ))
         checks.append(Check(
             "Facturas de 2,000 o más",

@@ -83,6 +83,29 @@ def test_summary_lists_invoices_of_2000_or_more_but_not_no_invoice_rows(datafram
     ]
 
 
+def test_summary_checks_the_vat_of_every_persisted_sale_price(dataframe):
+    # Fixture prices: 20.0 with VAT 16 (rows 9 and 11), 10.0 with VAT 8 (row 10) and 10.0 with VAT 16 (row 12).
+    prices = {"litro_8": 20.0, "litro_16": 10.0, "kilo_8": None, "kilo_16": 99.0}
+
+    summary = ReviewSummaryModel(COLUMNS, dataframe, prices).summarize()
+
+    vat_rows = [tuple(row) for row in summary.itertuples(index=False) if row[2].startswith("Analizar IVA")]
+    assert vat_rows == [
+        (2, "Precio 20.0 con IVA distinto de 8", "Analizar IVA > LITRO > IVA al 8", "Con errores"),
+        (1, "Precio 10.0 con IVA distinto de 16", "Analizar IVA > LITRO > IVA al 16", "Con errores"),
+    ]
+    # Placed after the price differences and before the invoices.
+    names = list(summary["Revisión"])
+    assert names.index("Precio 20.0 con IVA distinto de 8") == names.index("Diferencia de precio ESTACIONARIO IVA al 8") + 1
+
+
+def test_summary_without_persisted_sale_prices_has_no_vat_checks(dataframe):
+    for prices in (None, {}, {"litro_8": None}):
+        summary = ReviewSummaryModel(COLUMNS, dataframe, prices).summarize()
+
+        assert not summary["Dónde revisar"].str.startswith("Analizar IVA").any()
+
+
 def test_summary_is_empty_when_no_check_finds_errors(dataframe):
     clean = dataframe.iloc[0:0]
 
